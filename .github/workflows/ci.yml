@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.shell }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell:
+          - powershell
+          - pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run automated test suite (${{ matrix.shell }})
+        shell: ${{ matrix.shell }}
+        run: |
+          & .\tests\Run-Tests.ps1
+
+      - name: Smoke test headless CLI (-ScanFolder -WhatIf)
+        shell: ${{ matrix.shell }}
+        run: |
+          & .\Start-CfaManager.ps1 -ScanFolder "$env:SystemRoot\System32\WindowsPowerShell\v1.0" -WhatIf -AutoAllow

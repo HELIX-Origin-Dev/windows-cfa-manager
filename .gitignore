@@ -1,0 +1,24 @@
+# Local build & mdBook output
+book/
+dist/
+build/
+
+# Local helper scripts & handoff/research notes
+init-repo.bat
+HANDOFF.md
+research/
+
+# Environment & credentials
+.env
+.env.*
+*.pfx
+*.cer
+*.key
+
+# Editor & OS junk
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
