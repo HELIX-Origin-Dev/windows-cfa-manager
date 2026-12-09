@@ -12,8 +12,14 @@
   --hx-docs-font-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --hx-docs-font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --hx-docs-radius: 10px;
+  --hx-bg-space: #090b12;
+  --hx-bg-card: #131627;
+  --hx-crimson: #f43f5e;
+  --hx-sky: #38bdf8;
+  --hx-indigo: #818cf8;
+  --hx-mint: #22c55e;
   --hx-docs-border: rgba(148, 163, 184, 0.24);
-  --hx-docs-surface: rgba(148, 163, 184, 0.08);
+  --hx-docs-surface: rgba(19, 22, 39, 0.08);
 }
 
 html,
@@ -70,7 +76,7 @@ samp {
   margin-top: 0.5rem;
   margin-bottom: 1.25rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--hx-docs-border);
+  border-bottom: 2px solid var(--hx-sky);
 }
 
 .content main h2 {
@@ -94,7 +100,7 @@ samp {
   margin: 1.25rem 0;
   padding: 0.85rem 1.15rem;
   border-radius: 0 var(--hx-docs-radius) var(--hx-docs-radius) 0;
-  border-left: 4px solid var(--links, #38bdf8);
+  border-left: 4px solid var(--hx-sky);
   background: var(--hx-docs-surface);
 }
 
