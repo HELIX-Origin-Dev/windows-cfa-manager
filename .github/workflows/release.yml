@@ -29,9 +29,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run automated test suite (${{ matrix.shell }})
-        shell: ${{ matrix.shell }}
+        shell: pwsh
         run: |
-          & .\tests\Run-Tests.ps1
+          & ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   package:
     name: Package & Draft GitHub Release

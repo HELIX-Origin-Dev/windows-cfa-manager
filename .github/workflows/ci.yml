@@ -25,11 +25,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run automated test suite (${{ matrix.shell }})
-        shell: ${{ matrix.shell }}
+        shell: pwsh
         run: |
-          & .\tests\Run-Tests.ps1
+          & ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Smoke test headless CLI (-ScanFolder -WhatIf)
-        shell: ${{ matrix.shell }}
+        shell: pwsh
         run: |
-          & .\Start-CfaManager.ps1 -ScanFolder "$env:SystemRoot\System32\WindowsPowerShell\v1.0" -WhatIf -AutoAllow
+          & ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File .\Start-CfaManager.ps1 -ScanFolder "$env:SystemRoot\System32\WindowsPowerShell\v1.0" -WhatIf -AutoAllow
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
