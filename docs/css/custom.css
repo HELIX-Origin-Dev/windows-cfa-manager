@@ -190,6 +190,38 @@ samp {
   border: 1px solid var(--hx-docs-border);
 }
 
+/* Inline Shields.io badges (never stack vertically or inherit block-image framing) */
+.content main p.hx-badges,
+.content main .hx-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.85rem 0 1.25rem;
+}
+
+.content main img[src*="img.shields.io"],
+.content main .hx-badges img {
+  display: inline-block;
+  width: auto;
+  height: 22px;
+  margin: 0 0.35rem 0.35rem 0;
+  vertical-align: middle;
+  border: none;
+  border-radius: 3px;
+}
+
+.content main .hx-badges img {
+  margin: 0;
+}
+
+.content main .hx-badges a {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  text-decoration: none;
+}
+
 .content main details {
   max-width: 100%;
   margin: 1rem 0 1.5rem;
@@ -249,9 +281,51 @@ samp {
   opacity: 0.78;
 }
 
+/* Compact chapter navigation buttons (override mdBook's oversized 2.5em / 110px arrows) */
+.nav-wrapper {
+  max-width: var(--content-max-width);
+  margin: 0.75rem auto 2rem;
+  padding: 0 2.25rem;
+  box-sizing: border-box;
+}
+
+.mobile-nav-chapters {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  min-width: 38px;
+  max-width: 38px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  border-radius: 8px;
+  border: 1px solid var(--hx-docs-border);
+  background: var(--hx-docs-surface);
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.mobile-nav-chapters:hover {
+  border-color: var(--hx-crimson);
+  transform: translateY(-1px);
+}
+
+.nav-chapters {
+  font-size: 1.35rem;
+  min-width: 44px;
+  max-width: 56px;
+}
+
 @media (max-width: 620px) {
   .content main {
     padding: 1rem 1rem 3rem;
+  }
+
+  .nav-wrapper {
+    padding: 0 1rem;
   }
 
   .content main h1 {

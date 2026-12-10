@@ -5,10 +5,10 @@
 # Windows CFA Manager
 
 <p>
-  <a href="https://github.com/HELIX-Origin-Dev/windows-cfa-manager/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/windows-cfa-manager/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=090b12" alt="CI" height="22" /></a>
-  <a href="https://windows-cfa-manager.helix-origin.club/"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/windows-cfa-manager/pages.yml?branch=main&amp;label=Docs&amp;style=flat-square&amp;labelColor=090b12" alt="Docs" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/windows-cfa-manager/releases"><img src="https://img.shields.io/github/v/release/HELIX-Origin-Dev/windows-cfa-manager?display_name=tag&amp;label=Release&amp;style=flat-square&amp;labelColor=090b12&amp;color=f43f5e" alt="Release" height="22" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=flat-square&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/windows-cfa-manager/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/windows-cfa-manager/ci.yml?branch=main&amp;label=CI&amp;style=plastic&amp;labelColor=090b12" alt="CI" height="22" /></a>
+  <a href="https://windows-cfa-manager.helix-origin.club/"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/windows-cfa-manager/pages.yml?branch=main&amp;label=Docs&amp;style=plastic&amp;labelColor=090b12" alt="Docs" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/windows-cfa-manager/releases"><img src="https://img.shields.io/github/v/release/HELIX-Origin-Dev/windows-cfa-manager?display_name=tag&amp;label=Release&amp;style=plastic&amp;labelColor=090b12&amp;color=f43f5e" alt="Release" height="22" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
 A professional, compact **PowerShell 5.1 & 7+ TUI (and headless CLI)** by **HELIX Origin** for safely bulk-managing the **Windows Defender Controlled Folder Access (CFA)** whitelist.
