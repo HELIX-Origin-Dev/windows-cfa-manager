@@ -43,3 +43,14 @@ Official branding assets for **Windows CFA Manager** by **HELIX Origin**.
 | `social/og-card-1200x630.png` | `1200 x 630` | `1.91:1` | OpenGraph (`og:image`), Discord embeds, LinkedIn |
 | `social/twitter-card-1200x675.png` | `1200 x 675` | `16:9` | X / Twitter `summary_large_image` share card |
 | `social/avatar-512x512.png` & `social/avatar-1024x1024.png` | `512 x 512`, `1024 x 1024` | `1:1` | Circular-safe social & press avatars |
+
+## Regeneration (brand-only)
+
+Social cards and banners contain no UI screenshots, version numbers, or account claims, so they never go stale. Regenerate from the repo root:
+
+```powershell
+node scripts/assets/generate-social-preview.mjs
+node scripts/assets/generate-banners.mjs
+```
+
+Both require Windows (.NET System.Drawing).
