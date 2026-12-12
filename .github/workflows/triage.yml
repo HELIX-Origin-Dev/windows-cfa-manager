@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/github-script@v9
         with:
+          github-token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
           script: |
             const actor = context.actor || '';
             if (actor === 'dependabot[bot]' || actor.endsWith('[bot]')) {
