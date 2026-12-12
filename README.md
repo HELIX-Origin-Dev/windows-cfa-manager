@@ -84,7 +84,9 @@ windows-cfa-manager/
 │       ├── Controls.psm1         # Keyboard reader, multi-select list, folder picker, prompts
 │       └── Views.psm1            # Dashboard and 6 interactive management views
 ├── tests/
-│   └── Run-Tests.ps1             # Zero-dependency test suite (PS 5.1 & PS 7+)
+│   ├── Run-Tests.ps1             # Modular test runner (-Filter targeted runs, -ListSuites)
+│   ├── _harness.ps1              # Shared Assert-Test harness + module pre-imports
+│   └── *.Tests.ps1               # Per-area suites (AST, imports, SafetyScanner, Config/Backups, Theme)
 └── docs/                         # Modular mdBook documentation site
 ```
 
@@ -95,6 +97,9 @@ windows-cfa-manager/
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
+
+# Targeted suites only
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1 -Filter ConfigBackups
 ```
 
 ---
