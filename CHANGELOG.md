@@ -4,7 +4,7 @@ All notable changes to **Windows CFA Manager** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-11
 
 ### Changed
 - **Two-pane TUI redesign**: cyan rounded title bar (app/version + view left, `PS x.y | READY`/`READ-ONLY` right), a sky-bordered action/list panel beside a gray DETAILS & STATUS panel (dashboard telemetry, or highlighted-item details with selection counts/filter and a compact progress bar), blue full-width cursor band, and a rounded segmented hint footer — in the Portable Utility Manager style, mapped to the HELIX gradient palette (sky `#38BDF8`, indigo `#818CF8`, crimson `#F43F5E`). Borders use rounded line glyphs in UTF-8 and solid block elements in OEM codepages so they render solid in every console font, with UTF-8 output forced by the Start scripts/launchers. This `Theme`/`Controls` pattern is the shared HELIX Origin console TUI design for future TUIs. Investigated using Pi (`@earendil-works/pi-tui`, TypeScript) natively and rejected it: Pi is an AI coding agent, not a PowerShell TUI, and adopting it would require a Node/TypeScript rewrite.
