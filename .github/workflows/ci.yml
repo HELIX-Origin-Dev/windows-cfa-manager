@@ -22,7 +22,7 @@ jobs:
           - pwsh
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run automated test suite (${{ matrix.shell }})
         shell: pwsh
