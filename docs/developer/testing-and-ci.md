@@ -2,7 +2,7 @@
 
 ## Running the Test Suite Locally
 
-Windows CFA Manager ships with a zero-dependency test runner at `tests/Run-Tests.ps1`:
+Windows CFA Manager ships with a zero-dependency **modular** test suite: `tests/Run-Tests.ps1` is a thin runner over per-area suites (`01-AstCompatibility`, `02-ModuleImports`, `03-SafetyScanner`, `04-ConfigBackups`, `05-ThemeHelpers`) sharing `_harness.ps1`:
 
 ```powershell
 # Windows PowerShell 5.1
@@ -10,6 +10,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 
 # PowerShell 7+
 pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
+
+# Targeted suites only (-Filter matches suite file names; -ListSuites lists them)
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1 -Filter ConfigBackups
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1 -Filter SafetyScanner
 ```
 
 ## What the Suite Verifies
