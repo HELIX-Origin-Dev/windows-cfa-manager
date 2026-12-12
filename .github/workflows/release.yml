@@ -126,7 +126,21 @@ jobs:
           $zipPath = Join-Path $PWD "dist\$pkgName.zip"
           $sumPath = Join-Path $PWD "dist\SHA256SUMS.txt"
 
+          # Draft notes from the CHANGELOG section for this version (not auto-generated).
+          $version = $tag.TrimStart('v')
+          $notesPath = Join-Path $PWD 'release-notes.md'
+          $inSection = $false
+          $notes = New-Object System.Collections.Generic.List[string]
+          foreach ($line in (Get-Content -LiteralPath 'CHANGELOG.md')) {
+            if ($line -match "^## \[$([regex]::Escape($version))\]" ) { $inSection = $true; continue }
+            if ($inSection -and $line -match '^## \[') { break }
+            if ($inSection) { $notes.Add($line) }
+          }
+          if ($notes.Count -eq 0) { throw "No CHANGELOG section found for version $version" }
+          $notesHeader = "# 🎉 Windows CFA Manager $tag`r`n`r`n> See CHANGELOG.md for this release in full.`r`n"
+          Set-Content -LiteralPath $notesPath -Value ($notesHeader + "`r`n" + ($notes -join "`r`n")) -Encoding UTF8
+
           gh release create $tag $zipPath $sumPath `
             --draft `
             --title "Windows CFA Manager $tag" `
-            --generate-notes
+            --notes-file $notesPath
