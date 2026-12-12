@@ -3,9 +3,9 @@ name: Announce to HELIX Discussions
 # HELIX announcements standard: immediately dispatch the hub announcer
 # (HELIX-Origin-Dev/HELIX-Origin-Dev.github.io workflow
 # announce-releases.yml) so this repo's events post into the correct
-# GitHub announcement subcategory in HELIX-Origin-Dev/.github:
-#   - release published  -> Releases subcategory thread for the release
-#   - docs push (main)   -> Documentation subcategory thread
+# GitHub purpose thread in HELIX-Origin-Dev/.github (Announcements category):
+#   - release published  -> comment in the Releases purpose thread
+#   - docs push (main)   -> comment in the Docs purpose thread
 #   - manual dispatch    -> release / docs / news as selected
 # The hub's scheduled announcer remains the safety net for releases.
 # Requires the PAT_TOKEN secret (org- or repo-level) able to dispatch
@@ -79,7 +79,7 @@ jobs:
               gh workflow run announce-releases.yml --repo "$HUB" -f mode=release -f repo="$REPO" -f tag="$RELEASE_TAG"
               ;;
             push)
-              MSG=$(printf '%s' "$HEAD_MESSAGE" | head -n 1)
+              MSG=$(printf '%s' "$HEAD_MESSAGE" | head -c 4000)
               gh workflow run announce-releases.yml --repo "$HUB" -f mode=docs -f repo="$REPO" -f sha="$SHA" -f message="$MSG" -f url="$COMMIT_URL"
               ;;
             workflow_dispatch)
