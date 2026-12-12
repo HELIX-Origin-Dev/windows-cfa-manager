@@ -30,6 +30,6 @@ Windows CFA Manager follows Windows application storage conventions:
 
 | Purpose | Path |
 | --- | --- |
-| Safety Policy (`policy.json`) | `%APPDATA%\HELIX Origin\Windows CFA Manager\policy.json` |
+| Safety Policy (`config/policy.ini`) | Project-root `config\policy.ini` (legacy AppData `policy.json` read as fallback) |
 | Automatic & Manual Backups | `%LOCALAPPDATA%\HELIX Origin\Windows CFA Manager\Backups\` |
 | Logs | `%LOCALAPPDATA%\HELIX Origin\Windows CFA Manager\Logs\` |

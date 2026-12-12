@@ -1,5 +1,6 @@
 @echo off
 setlocal
+chcp 65001 >nul
 set "SCRIPT_DIR=%~dp0"
 set "ENTRY_SCRIPT=%SCRIPT_DIR%Start-CfaManager.ps1"
 

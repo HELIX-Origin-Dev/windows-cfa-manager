@@ -2,6 +2,16 @@
 
 The interactive TUI is designed to fit cleanly inside compact terminal windows (Windows Terminal, PowerShell console, or legacy `conhost.exe`) without visual clutter.
 
+## Layout
+
+The TUI uses the two-pane layout shared by HELIX Origin console tools (future HELIX TUIs should reuse this `Theme`/`Controls` pattern):
+
+- **Title bar:** a full-width rounded bar with the app name/version and current view (left) and environment (`PS x.y | READY`/`READ-ONLY`) on the right.
+- **Two panes:** a sky-bordered list/action panel (left) beside a gray **DETAILS & STATUS** panel (right) — dashboard telemetry, or for list views the highlighted item's details, selection counts/filter, and a compact selection progress bar. The highlighted row is a full-width blue band inside the list panel.
+- **Footer:** a rounded hint box with segmented `[Key] Label` hints in sky/gray.
+
+Borders use rounded line glyphs in UTF-8 and solid block elements in OEM codepages so they render as solid lines in every console font; the Start scripts/launchers force UTF-8 output.
+
 ## Global Multi-Select Controls
 
 Every list view shares the same compact keyboard layout:
@@ -10,6 +20,7 @@ Every list view shares the same compact keyboard layout:
 | --- | --- |
 | `Up` / `Down` | Move cursor one row |
 | `PgUp` / `PgDn` | Jump one page |
+| `Left` / `Right` | Jump one page (lists are sized to fit the pane; arrows page through them) |
 | `Home` / `End` | Jump to top or bottom |
 | `Space` | Toggle selection on the highlighted row |
 | `A` / `N` | Select all eligible items / Clear selection |
@@ -35,4 +46,4 @@ Every list view shares the same compact keyboard layout:
 5. **`[5]` Backups & Snapshot Restore**
    - Create manual JSON snapshots or restore any previous automatic/manual snapshot.
 6. **`[6]` Safety Policy & CFA Protection Mode**
-   - Toggle individual `SafetyScanner` checks (saved to `policy.json`) or switch CFA between **Enabled (Block)**, **Audit Only**, and **Disabled**.
+   - Toggle individual `SafetyScanner` checks (saved to `config/policy.ini`) or switch CFA between **Enabled (Block)**, **Audit Only**, and **Disabled**.

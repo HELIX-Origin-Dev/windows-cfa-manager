@@ -1,29 +1,63 @@
 Set-StrictMode -Version Latest
 
+<#
+    Portable Utility Manager-style two-pane layout (compact console form):
+    cyan rounded title bar, left action/list panel + right details/status
+    panel side by side, and a rounded hint footer box. Border glyphs are
+    rounded lines in UTF-8 and solid block elements in OEM codepages, so
+    panels stay solid in every console font.
+#>
+
 function Get-TuiGlyphs {
     [CmdletBinding()]
     param()
 
-    $useUnicode = $false
+    # Panel border glyphs by output encoding:
+    # - UTF-8 (65001; forced by the Start scripts): thin rounded lines
+    #   (╭─╮│╰─╯), the Pi look, solid in modern terminal fonts.
+    # - OEM codepages (437/850/...): solid block elements (▀▄▌▐▛▜▙▟),
+    #   which render as solid lines even in legacy raster fonts.
+    # - Anything else: 7-bit ASCII fallback.
+    $mode = 'ascii'
     try {
-        if ($env:WT_SESSION -or [Console]::OutputEncoding.CodePage -eq 65001) {
-            $useUnicode = $true
+        $cp = [Console]::OutputEncoding.CodePage
+        if ($cp -eq 65001) {
+            $mode = 'utf8'
+        } elseif ($cp -in @(437, 720, 737, 775, 850, 852, 855, 857, 858, 860, 861, 862, 863, 864, 865, 866, 869)) {
+            $mode = 'oem'
         }
     } catch {
-        $useUnicode = $false
+        $mode = 'ascii'
     }
 
-    if ($useUnicode) {
+    if ($mode -eq 'utf8') {
         return [pscustomobject]@{
-            TL = [char]0x250C; TR = [char]0x2510; BL = [char]0x2514; BR = [char]0x2518
-            H  = [char]0x2500; V  = [char]0x2502; ML = [char]0x251C; MR = [char]0x2524
-            Ptr = [char]0x25B8; Dot = [char]0x2022; Check = 'x'
+            TL = [string][char]0x250C; TR = [string][char]0x2510; BL = [string][char]0x2514; BR = [string][char]0x2518
+            H  = [string][char]0x2500; V  = [string][char]0x2502; ML = [string][char]0x251C; MR = [string][char]0x2524
+            BTop = [string][char]0x2500; BBottom = [string][char]0x2500; BLeft = [string][char]0x2502; BRight = [string][char]0x2502
+            TLq = [string][char]0x256D; TRq = [string][char]0x256E; BLq = [string][char]0x2570; BRq = [string][char]0x256F
+            BarFull = [string][char]0x2588; BarEmpty = [string][char]0x2591
+            Ptr = [string][char]0x25B8; Dot = [string][char]0x2022; Check = 'x'
+        }
+    }
+
+    if ($mode -eq 'oem') {
+        return [pscustomobject]@{
+            TL = [string][char]0x250C; TR = [string][char]0x2510; BL = [string][char]0x2514; BR = [string][char]0x2518
+            H  = [string][char]0x2500; V  = [string][char]0x2502; ML = [string][char]0x251C; MR = [string][char]0x2524
+            BTop = [string][char]0x2580; BBottom = [string][char]0x2584; BLeft = [string][char]0x258C; BRight = [string][char]0x2590
+            TLq = [string][char]0x259B; TRq = [string][char]0x259C; BLq = [string][char]0x2599; BRq = [string][char]0x259F
+            BarFull = [string][char]0x2588; BarEmpty = [string][char]0x2591
+            Ptr = [string][char]0x25BA; Dot = [string][char]0x2022; Check = 'x'
         }
     }
 
     return [pscustomobject]@{
         TL = '+'; TR = '+'; BL = '+'; BR = '+'
         H  = '-'; V  = '|'; ML = '+'; MR = '+'
+        BTop = '-'; BBottom = '-'; BLeft = '|'; BRight = '|'
+        TLq = '+'; TRq = '+'; BLq = '+'; BRq = '+'
+        BarFull = '#'; BarEmpty = '.'
         Ptr = '>'; Dot = '*'; Check = 'x'
     }
 }
@@ -76,6 +110,78 @@ function Get-RiskColor {
     }
 }
 
+function Write-TuiPanelTop {
+    [CmdletBinding()]
+    param(
+        [AllowEmptyString()]
+        [string]$Title = '',
+        [int]$Width = 0,
+        [ConsoleColor]$BorderColor = [ConsoleColor]::Cyan,
+        [ConsoleColor]$TitleColor = [ConsoleColor]::Cyan
+    )
+
+    $g = Get-TuiGlyphs
+    if ($Width -le 0) { $Width = (Get-ConsoleDimensions).Width }
+    if (-not $Title) {
+        Write-Host ($g.TLq + ($g.BTop * [Math]::Max(0, $Width - 2)) + $g.TRq) -ForegroundColor $BorderColor
+        return
+    }
+    $titleFit = Format-TruncatedText -Text $Title -MaxLength ([Math]::Max(0, $Width - 6))
+    Write-Host ($g.TLq + $g.BTop + ' ') -NoNewline -ForegroundColor $BorderColor
+    Write-Host $titleFit -NoNewline -ForegroundColor $TitleColor
+    Write-Host (' ' + ($g.BTop * [Math]::Max(0, $Width - 5 - $titleFit.Length)) + $g.TRq) -ForegroundColor $BorderColor
+}
+
+function Write-TuiPanelBottom {
+    [CmdletBinding()]
+    param(
+        [int]$Width = 0,
+        [ConsoleColor]$BorderColor = [ConsoleColor]::Cyan
+    )
+
+    $g = Get-TuiGlyphs
+    if ($Width -le 0) { $Width = (Get-ConsoleDimensions).Width }
+    Write-Host ($g.BLq + ($g.BBottom * [Math]::Max(0, $Width - 2)) + $g.BRq) -ForegroundColor $BorderColor
+}
+
+function Write-TuiPanelEmptyRow {
+    [CmdletBinding()]
+    param(
+        [int]$Width = 0,
+        [ConsoleColor]$BorderColor = [ConsoleColor]::Cyan
+    )
+
+    $g = Get-TuiGlyphs
+    if ($Width -le 0) { $Width = (Get-ConsoleDimensions).Width }
+    $inner = [Math]::Max(0, $Width - 2)
+    Write-Host $g.BLeft -NoNewline -ForegroundColor $BorderColor
+    Write-Host (' ' * $inner) -NoNewline
+    Write-Host $g.BRight -ForegroundColor $BorderColor
+}
+
+function Write-TuiPanelTextRow {
+    [CmdletBinding()]
+    param(
+        [AllowEmptyString()]
+        [string]$Text = '',
+        [ConsoleColor]$ForegroundColor = [ConsoleColor]::Gray,
+        [ConsoleColor]$BackgroundColor = [ConsoleColor]::Black,
+        [ConsoleColor]$BorderColor = [ConsoleColor]::Cyan,
+        [int]$Width = 0
+    )
+
+    $g = Get-TuiGlyphs
+    if ($Width -le 0) { $Width = (Get-ConsoleDimensions).Width }
+    $inner = [Math]::Max(1, $Width - 2)
+    $fit = Format-TruncatedText -Text $Text -MaxLength ([Math]::Max(0, $inner - 2))
+    $line = ' ' + $fit
+    if ($line.Length -lt $inner) { $line = $line + (' ' * ($inner - $line.Length)) }
+
+    Write-Host $g.BLeft -NoNewline -ForegroundColor $BorderColor -BackgroundColor $BackgroundColor
+    Write-Host $line -NoNewline -ForegroundColor $ForegroundColor -BackgroundColor $BackgroundColor
+    Write-Host $g.BRight -ForegroundColor $BorderColor -BackgroundColor $BackgroundColor
+}
+
 function Write-TuiHeader {
     [CmdletBinding()]
     param(
@@ -89,55 +195,35 @@ function Write-TuiHeader {
 
     $g = Get-TuiGlyphs
     $dim = Get-ConsoleDimensions
-    $inner = $dim.Width - 2
+    $w = $dim.Width
+    $borderColor = [ConsoleColor]::Cyan
 
     Clear-Host
 
-    $topLine = "$($g.TL)$($g.H * $inner)$($g.TR)"
-    $midLine = "$($g.ML)$($g.H * $inner)$($g.MR)"
-    $botLine = "$($g.BL)$($g.H * $inner)$($g.BR)"
+    # Title bar (Portable Utility Manager style): app + view left, env right.
+    # Sky cyan border/title from the HELIX gradient (#38BDF8 -> #818CF8 -> #F43F5E).
+    $appTitle = 'WINDOWS CFA MANAGER v0.1.1'
+    $psBadge = "PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)"
+    $roleText = if ($EnvStatus.IsAdministrator) { 'READY' } else { 'READ-ONLY' }
+    $roleColor = if ($EnvStatus.IsAdministrator) { [ConsoleColor]::Gray } else { [ConsoleColor]::Yellow }
+    $rightPlain = "$psBadge | $roleText"
+    $inner = [Math]::Max(1, $w - 2)
+    $viewMax = [Math]::Max(0, $inner - 2 - $appTitle.Length - 3 - $rightPlain.Length - 1)
+    $viewFit = Format-TruncatedText -Text $ViewTitle -MaxLength $viewMax
+    $leftLen = 1 + $appTitle.Length + 3 + $viewFit.Length
+    $padLen = [Math]::Max(1, $inner - $leftLen - $rightPlain.Length - 1)
 
-    Write-Host $topLine -ForegroundColor DarkCyan
-
-    # Row 1: Brand + View Title + Elevation Badge
-    $brand = " HELIX Origin $($g.Dot) Windows CFA Manager"
-    $roleBadge = if ($EnvStatus.IsAdministrator) { '[ADMIN]' } else { '[READ-ONLY]' }
-    $psBadge = "[PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)]"
-    $rightBadges = "$roleBadge $psBadge "
-    $titleRoom = [Math]::Max(10, $inner - $brand.Length - $rightBadges.Length - 3)
-    $viewStr = " | " + (Format-TruncatedText -Text $ViewTitle -MaxLength $titleRoom)
-    $pad1 = [Math]::Max(0, $inner - $brand.Length - $viewStr.Length - $rightBadges.Length)
-
-    Write-Host $g.V -NoNewline -ForegroundColor DarkCyan
-    Write-Host $brand -NoNewline -ForegroundColor Cyan
-    Write-Host $viewStr -NoNewline -ForegroundColor White
-    Write-Host (' ' * $pad1) -NoNewline
-    Write-Host "$roleBadge " -NoNewline -ForegroundColor $(if ($EnvStatus.IsAdministrator) { 'Green' } else { 'Yellow' })
-    Write-Host "$psBadge " -NoNewline -ForegroundColor DarkGray
-    Write-Host $g.V -ForegroundColor DarkCyan
-
-    Write-Host $midLine -ForegroundColor DarkCyan
-
-    # Row 2: Compact live telemetry strip
-    $cfaColor = switch ($CfaState.ModeCode) {
-        1 { 'Green' }
-        2 { 'Yellow' }
-        0 { 'Red' }
-        default { 'Gray' }
-    }
-    $s1 = " CFA: $($CfaState.ModeLabel)"
-    $s2 = "  $($g.Dot)  Allowed: $($CfaState.AllowedCount)"
-    $s3 = "  $($g.Dot)  Protected Folders: $($CfaState.ProtectedCount)"
-    $fullStatus = "$s1$s2$s3"
-    $pad2 = [Math]::Max(0, $inner - $fullStatus.Length)
-
-    Write-Host $g.V -NoNewline -ForegroundColor DarkCyan
-    Write-Host $s1 -NoNewline -ForegroundColor $cfaColor
-    Write-Host $s2 -NoNewline -ForegroundColor Gray
-    Write-Host ($s3 + (' ' * $pad2)) -NoNewline -ForegroundColor Gray
-    Write-Host $g.V -ForegroundColor DarkCyan
-
-    Write-Host $botLine -ForegroundColor DarkCyan
+    Write-Host ($g.TLq + ($g.BTop * [Math]::Max(0, $w - 2)) + $g.TRq) -ForegroundColor $borderColor
+    Write-Host $g.BLeft -NoNewline -ForegroundColor $borderColor
+    Write-Host (' ' + $appTitle) -NoNewline -ForegroundColor Cyan
+    Write-Host ' | ' -NoNewline -ForegroundColor DarkGray
+    Write-Host $viewFit -NoNewline -ForegroundColor White
+    Write-Host (' ' * $padLen) -NoNewline
+    Write-Host $psBadge -NoNewline -ForegroundColor Gray
+    Write-Host ' | ' -NoNewline -ForegroundColor DarkGray
+    Write-Host ($roleText + ' ') -NoNewline -ForegroundColor $roleColor
+    Write-Host $g.BRight -ForegroundColor $borderColor
+    Write-Host ($g.BLq + ($g.BBottom * [Math]::Max(0, $w - 2)) + $g.BRq) -ForegroundColor $borderColor
 }
 
 function Write-TuiFooter {
@@ -151,11 +237,49 @@ function Write-TuiFooter {
 
     $g = Get-TuiGlyphs
     $dim = Get-ConsoleDimensions
-    Write-Host ($g.H * $dim.Width) -ForegroundColor DarkGray
+    $w = $dim.Width
+    $inner = [Math]::Max(1, $w - 2)
+    $gray = [ConsoleColor]::Gray
+
+    Write-TuiPanelTop -Width $w -BorderColor ([ConsoleColor]::Gray)
     if ($StatusMessage) {
-        Write-Host (" " + (Format-TruncatedText -Text $StatusMessage -MaxLength ($dim.Width - 2))) -ForegroundColor $StatusColor
+        Write-TuiPanelTextRow -Text $StatusMessage -ForegroundColor $StatusColor -BorderColor $gray -Width $w
     }
-    Write-Host (" " + (Format-TruncatedText -Text $HintText -MaxLength ($dim.Width - 2))) -ForegroundColor DarkCyan
+
+    # Segmented hints: [Key] in sky cyan, labels gray, dot separators dim.
+    $segments = @($HintText -split ' {2,}' | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+    $plain = ($segments -join " $($g.Dot) ")
+    if ($plain.Length -gt $inner - 2) {
+        Write-TuiPanelTextRow -Text $plain -ForegroundColor Cyan -BorderColor $gray -Width $w
+    } else {
+        Write-Host $g.BLeft -NoNewline -ForegroundColor $gray
+        Write-Host ' ' -NoNewline
+        $written = 1
+        for ($s = 0; $s -lt $segments.Count; $s++) {
+            if ($s -gt 0) {
+                Write-Host " $($g.Dot) " -NoNewline -ForegroundColor DarkGray
+                $written += 3
+            }
+            $seg = $segments[$s]
+            if ($seg -match '^\[([^\]]+)\]\s*(.*)$') {
+                $keyText = $Matches[1]
+                $labelText = $Matches[2]
+                Write-Host "[$keyText]" -NoNewline -ForegroundColor Cyan
+                $written += $keyText.Length + 2
+                if ($labelText) {
+                    Write-Host " $labelText" -NoNewline -ForegroundColor Gray
+                    $written += 1 + $labelText.Length
+                }
+            } else {
+                Write-Host $seg -NoNewline -ForegroundColor Gray
+                $written += $seg.Length
+            }
+        }
+        $padLen = [Math]::Max(1, $inner - $written)
+        Write-Host (' ' * $padLen) -NoNewline
+        Write-Host $g.BRight -ForegroundColor $gray
+    }
+    Write-TuiPanelBottom -Width $w -BorderColor $gray
 }
 
 Export-ModuleMember -Function @(
@@ -163,6 +287,10 @@ Export-ModuleMember -Function @(
     'Get-ConsoleDimensions',
     'Format-TruncatedText',
     'Get-RiskColor',
+    'Write-TuiPanelTop',
+    'Write-TuiPanelBottom',
+    'Write-TuiPanelEmptyRow',
+    'Write-TuiPanelTextRow',
     'Write-TuiHeader',
     'Write-TuiFooter'
 )

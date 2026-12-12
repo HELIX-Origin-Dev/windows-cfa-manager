@@ -512,30 +512,120 @@ function Start-CfaTuiLoop {
         $state = Get-CfaState
 
         Write-TuiHeader -ViewTitle 'Dashboard' -EnvStatus $envStatus -CfaState $state
-        Write-Host ''
 
+        # Two-pane dashboard: ACTIONS (left) + DETAILS & STATUS (right)
+        $dimDash = Get-ConsoleDimensions
+        $leftW = [Math]::Max(32, [Math]::Min(56, [Math]::Floor($dimDash.Width * 0.44)))
+        $rightW = [Math]::Max(24, $dimDash.Width - $leftW - 1)
+        $leftInner = [Math]::Max(1, $leftW - 2)
+        $rightInner = [Math]::Max(1, $rightW - 2)
+        $leftBorder = [ConsoleColor]::Cyan
+        $rightBorder = [ConsoleColor]::Gray
+        $highlightBg = [ConsoleColor]::DarkBlue
+
+        $modeColor = switch ($state.ModeCode) {
+            1 { 'Green' }
+            2 { 'Yellow' }
+            0 { 'Red' }
+            default { 'Gray' }
+        }
+        $privValue = if ($envStatus.IsAdministrator) { 'Administrator' } else { 'Standard (read-only)' }
+        $privColor = if ($envStatus.IsAdministrator) { 'Green' } else { 'Yellow' }
+        $rightLines = @(
+            @{ Kind = 'kv'; Label = 'CFA Mode'; Value = [string]$state.ModeLabel; ValueColor = $modeColor },
+            @{ Kind = 'kv'; Label = 'Allowed Apps'; Value = [string]$state.AllowedCount; ValueColor = 'White' },
+            @{ Kind = 'kv'; Label = 'Protected Folders'; Value = [string]$state.ProtectedCount; ValueColor = 'White' },
+            @{ Kind = 'kv'; Label = 'Privilege'; Value = $privValue; ValueColor = $privColor },
+            @{ Kind = 'kv'; Label = 'PowerShell'; Value = "PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)"; ValueColor = 'White' },
+            @{ Kind = 'sep' },
+            @{ Kind = 'text'; Text = 'NOTES:'; Fg = 'White' }
+        )
         if ($state.Error) {
-            Write-Host "  [!] Could not read Defender preferences: $($state.Error)" -ForegroundColor Red
-            Write-Host ''
+            $rightLines += @{ Kind = 'text'; Text = "Could not read Defender prefs: $($state.Error)"; Fg = 'Red' }
         } elseif (-not $envStatus.IsAdministrator) {
-            Write-Host '  [!] Running in READ-ONLY mode. Press [E] to relaunch elevated as Administrator.' -ForegroundColor Yellow
-            Write-Host ''
+            $rightLines += @{ Kind = 'text'; Text = 'Running in READ-ONLY mode.'; Fg = 'Yellow' }
+            $rightLines += @{ Kind = 'text'; Text = 'Press [E] to relaunch elevated.'; Fg = 'Yellow' }
+        } else {
+            $rightLines += @{ Kind = 'text'; Text = 'Running as Administrator.'; Fg = 'Green' }
+            $rightLines += @{ Kind = 'text'; Text = 'All actions available.'; Fg = 'Gray' }
         }
 
-        for ($i = 0; $i -lt $menuItems.Count; $i++) {
-            $m = $menuItems[$i]
-            $isCur = ($i -eq $cursor)
-            $ptr = if ($isCur) { $g.Ptr } else { ' ' }
-            Write-Host "  $ptr [$($m.Key)] " -NoNewline -ForegroundColor $(if ($isCur) { 'Cyan' } else { 'DarkCyan' })
-            if ($isCur) {
-                Write-Host $m.Title -ForegroundColor White -BackgroundColor DarkBlue
+        $totalLines = [Math]::Max($menuItems.Count + 2, $rightLines.Count + 2)
+        $kvLabelW = 17
+
+        for ($i = 0; $i -lt $totalLines; $i++) {
+            if ($i -eq 0) {
+                Write-Host ($g.TLq + $g.BTop + ' ') -NoNewline -ForegroundColor $leftBorder
+                Write-Host 'ACTIONS' -NoNewline -ForegroundColor Cyan
+                Write-Host (' ' + ($g.BTop * [Math]::Max(0, $leftW - 12)) + $g.TRq) -NoNewline -ForegroundColor $leftBorder
+            } elseif ($i -eq $totalLines - 1) {
+                Write-Host ($g.BLq + ($g.BBottom * [Math]::Max(0, $leftW - 2)) + $g.BRq) -NoNewline -ForegroundColor $leftBorder
+            } elseif (($i - 1) -lt $menuItems.Count) {
+                $m = $menuItems[$i - 1]
+                $isCur = (($i - 1) -eq $cursor)
+                $ptr = if ($isCur) { $g.Ptr } else { ' ' }
+                $keySeg = " $ptr [$($m.Key)] "
+                $avail = [Math]::Max(10, $leftInner - $keySeg.Length)
+                $titleFit = Format-TruncatedText -Text $m.Title -MaxLength $avail
+                $descFit = ''
+                $descRoom = $avail - $titleFit.Length - 3
+                if ($descRoom -ge 8) {
+                    $descFit = Format-TruncatedText -Text " — $($m.Desc)" -MaxLength $descRoom
+                }
+                $trailLen = [Math]::Max(0, $leftInner - $keySeg.Length - $titleFit.Length - $descFit.Length)
+                $trail = ' ' * $trailLen
+
+                Write-Host $g.BLeft -NoNewline -ForegroundColor $leftBorder
+                if ($isCur) {
+                    Write-Host $keySeg -NoNewline -ForegroundColor White -BackgroundColor $highlightBg
+                    Write-Host $titleFit -NoNewline -ForegroundColor White -BackgroundColor $highlightBg
+                    Write-Host ($descFit + $trail) -NoNewline -ForegroundColor Gray -BackgroundColor $highlightBg
+                } else {
+                    Write-Host $keySeg -NoNewline -ForegroundColor DarkCyan
+                    Write-Host $titleFit -NoNewline -ForegroundColor White
+                    Write-Host ($descFit + $trail) -NoNewline -ForegroundColor DarkGray
+                }
+                Write-Host $g.BRight -NoNewline -ForegroundColor $leftBorder
             } else {
-                Write-Host $m.Title -ForegroundColor White
+                Write-Host $g.BLeft -NoNewline -ForegroundColor $leftBorder
+                Write-Host (' ' * $leftInner) -NoNewline
+                Write-Host $g.BRight -NoNewline -ForegroundColor $leftBorder
             }
-            Write-Host "        $($m.Desc)" -ForegroundColor DarkGray
-        }
 
-        Write-Host ''
+            Write-Host ' ' -NoNewline
+
+            if ($i -eq 0) {
+                $rTitle = 'DETAILS & STATUS'
+                Write-Host ($g.TLq + $g.BTop + ' ') -NoNewline -ForegroundColor $rightBorder
+                Write-Host $rTitle -NoNewline -ForegroundColor White
+                Write-Host (' ' + ($g.BTop * [Math]::Max(0, $rightW - 5 - $rTitle.Length)) + $g.TRq) -ForegroundColor $rightBorder
+            } elseif ($i -eq $totalLines - 1) {
+                Write-Host ($g.BLq + ($g.BBottom * [Math]::Max(0, $rightW - 2)) + $g.BRq) -ForegroundColor $rightBorder
+            } else {
+                $rl = $null
+                if (($i - 1) -lt $rightLines.Count) { $rl = $rightLines[$i - 1] }
+
+                Write-Host $g.BLeft -NoNewline -ForegroundColor $rightBorder
+                if ($null -eq $rl) {
+                    Write-Host (' ' * $rightInner) -NoNewline
+                } elseif ($rl.Kind -eq 'sep') {
+                    Write-Host (' ' + ($g.BTop * [Math]::Max(0, $rightInner - 2)) + ' ') -NoNewline -ForegroundColor DarkGray
+                } elseif ($rl.Kind -eq 'kv') {
+                    $valFit = Format-TruncatedText -Text ([string]$rl.Value) -MaxLength ([Math]::Max(0, $rightInner - 2 - $kvLabelW - 3))
+                    $labelSeg = ' ' + ([string]$rl.Label).PadRight($kvLabelW) + ' : '
+                    Write-Host $labelSeg -NoNewline -ForegroundColor Gray
+                    Write-Host $valFit -NoNewline -ForegroundColor $rl.ValueColor
+                    $usedLen = $labelSeg.Length + $valFit.Length
+                    if ($usedLen -lt $rightInner) { Write-Host (' ' * ($rightInner - $usedLen)) -NoNewline }
+                } else {
+                    $fit = Format-TruncatedText -Text ([string]$rl.Text) -MaxLength ([Math]::Max(0, $rightInner - 2))
+                    $line = ' ' + $fit
+                    if ($line.Length -lt $rightInner) { $line = $line + (' ' * ($rightInner - $line.Length)) }
+                    Write-Host $line -NoNewline -ForegroundColor $rl.Fg
+                }
+                Write-Host $g.BRight -ForegroundColor $rightBorder
+            }
+        }
         $elevHint = if (-not $envStatus.IsAdministrator) { '[E] Elevate Admin  ' } else { '' }
         Write-TuiFooter -HintText "[Up/Dn] Navigate  [Enter / 1-6] Open  $elevHint[R] Refresh  [Q] Quit"
 

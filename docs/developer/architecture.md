@@ -23,10 +23,10 @@ flowchart LR
 
 | Module | Path | Responsibilities |
 | --- | --- | --- |
-| **Config** | `src/Core/Config.psm1` | App metadata (`HELIX Origin`), OS `APPDATA`/`LOCALAPPDATA` directory initialization, and `policy.json` persistence. |
+| **Config** | `src/Core/Config.psm1` | App metadata (`HELIX Origin`), modular INI config at project root `config/policy.ini` (legacy AppData `policy.json` fallback), AppData/LocalAppData dirs for backups/logs. |
 | **Elevation** | `src/Core/Elevation.psm1` | Administrator token detection, Defender cmdlet availability check, `MpCmdRun.exe` discovery, and UAC `runas` relaunch preserving the active PowerShell binary (`pwsh` vs `powershell`). |
 | **SafetyScanner** | `src/Security/SafetyScanner.psm1` | Multi-layer executable risk engine (`Test-CfaExecutableSafety`), recursive loop-safe folder scan (`Invoke-FolderExecutableScan`), atomic write ACL check (`Test-DirectoryWorldWritable`), and `MpCmdRun.exe` scan wrapper (`Invoke-DefenderThreatScan`). |
 | **CfaEngine** | `src/Core/CfaEngine.psm1` | Defender CFA reads (`Get-CfaState`), batch + per-item fallback bulk add/remove, protected folders management, mode updates, Event Log `1123`/`1124` queries, and JSON backup/restore. |
-| **Theme** | `src/UI/Theme.psm1` | Adaptive Unicode/ASCII box-drawing glyphs, safe console dimension reading, left/right string truncation, risk colors, and header/footer bars. |
+| **Theme** | `src/UI/Theme.psm1` | Two-pane TUI chrome (cyan title bar, rounded panels, segmented hint footer), adaptive Unicode/OEM/ASCII glyphs, safe console dimension reading, left/right string truncation, and risk colors. |
 | **Controls** | `src/UI/Controls.psm1` | Keyboard reader, confirmation/input prompts, native WinForms folder picker, and flicker-free scrollable multi-select list (`Invoke-TuiMultiSelectList`). |
 | **Views** | `src/UI/Views.psm1` | Dashboard loop (`Start-CfaTuiLoop`) and all 6 interactive management screens. |

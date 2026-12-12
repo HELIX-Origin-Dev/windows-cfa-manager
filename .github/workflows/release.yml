@@ -96,6 +96,11 @@ jobs:
             Copy-Item -LiteralPath $sf.FullName -Destination $dest -Force
           }
 
+          # Copy modular INI config (config/policy.ini) so packaged defaults ship
+          if (Test-Path -LiteralPath (Join-Path $PWD 'config')) {
+            Copy-Item -LiteralPath (Join-Path $PWD 'config') -Destination (Join-Path $stageDir 'config') -Recurse -Force
+          }
+
           # Strict hygiene gate: fail if ANY .md file or unexpected artifact entered staging
           $mdFiles = @(Get-ChildItem -LiteralPath $stageDir -Recurse -File -Filter '*.md')
           if ($mdFiles.Count -gt 0) {

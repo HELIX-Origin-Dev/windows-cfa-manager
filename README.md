@@ -74,13 +74,13 @@ windows-cfa-manager/
 ├── Start-CfaManager.cmd          # Double-click launcher (prefers pwsh, falls back to powershell)
 ├── src/
 │   ├── Core/
-│   │   ├── Config.psm1           # App metadata, AppData/LocalAppData paths, policy.json
+│   │   ├── Config.psm1           # App metadata, modular config/policy.ini, AppData paths
 │   │   ├── Elevation.psm1        # Admin check, Defender cmdlet & MpCmdRun discovery, UAC relaunch
 │   │   └── CfaEngine.psm1        # Bulk CFA add/remove, protected folders, Event 1123/1124, backups
 │   ├── Security/
 │   │   └── SafetyScanner.psm1    # Multi-layer risk classifier & MpCmdRun threat scan wrapper
 │   └── UI/
-│       ├── Theme.psm1            # Adaptive box-drawing glyphs, colors, header/footer rendering
+│       ├── Theme.psm1            # Two-pane TUI chrome, glyphs, colors
 │       ├── Controls.psm1         # Keyboard reader, multi-select list, folder picker, prompts
 │       └── Views.psm1            # Dashboard and 6 interactive management views
 ├── tests/

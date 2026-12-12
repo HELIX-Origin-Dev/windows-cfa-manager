@@ -63,6 +63,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Solid block-element borders need a Unicode-capable output encoding.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+
 $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # Import modular components in dependency order

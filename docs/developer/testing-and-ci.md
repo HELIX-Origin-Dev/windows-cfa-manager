@@ -17,7 +17,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 1. **AST Parse & PS 5.1 Compatibility:** Parses every `.ps1` and `.psm1` file with PowerShell's AST parser and asserts zero syntax errors and zero PowerShell 7-only operator tokens.
 2. **Module Loading:** Imports all 7 modules in dependency order under `Set-StrictMode -Version Latest`.
 3. **SafetyScanner Rules:** Verifies LOLBin hard-blocking (`cmd.exe`, `powershell.exe`), missing paths, UNC paths, signed Windows executables (`notepad.exe` -> `SAFE`), non-`.exe` rejection, invalid PE header rejection, volatile `%TEMP%` blocking, and recursive folder scanning.
-4. **Config & Backups (Sandboxed):** Redirects `APPDATA` and `LOCALAPPDATA` to an isolated temporary directory to verify `policy.json` persistence and JSON backup parsing without touching the user's real profile.
+4. **Config & Backups (Sandboxed):** Redirects `APPDATA` and `LOCALAPPDATA` to an isolated temporary directory and passes a sandboxed modular INI config root to verify `config/policy.ini` persistence, legacy `policy.json` fallback, and JSON backup parsing without touching the user's real profile.
 5. **TUI Theme Helpers:** Verifies adaptive glyphs, left/right truncation, and risk color mappings.
 
 ## GitHub Actions Workflows
