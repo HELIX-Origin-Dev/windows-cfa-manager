@@ -8,6 +8,23 @@ weight: 4
 
 In addition to the interactive TUI, `Start-CfaManager.ps1` supports non-interactive switches for audits, scheduled tasks, and scripted workstation provisioning.
 
+```mermaid
+flowchart LR
+    Mode{"Switch"} -->|"-Audit"| Audit["Audit whitelist<br/>vs SafetyScanner"]
+    Mode -->|"-ScanFolder"| Scan["Discover .exe candidates<br/>skip already-whitelisted"]
+    Scan --> Classify["SafetyScanner verdicts"]
+    Classify -->|"-AutoAllow"| Allow{"Verdict SAFE?<br/>(+ -IncludeHighRisk)"}
+    Allow -->|yes| Add["Add to CFA whitelist<br/>(Admin required)"]
+    Allow -->|no| Skip["Leave out<br/>(BLOCKED never auto-allowed)"]
+    Scan -->|"-RunDefenderScan"| Mp["MpCmdRun custom scan<br/>on candidates"]
+    Mp --> Classify
+    Mode -->|"-Backup"| Snap["Timestamped JSON snapshot"]
+    Mode -->|"-WhatIf"| Sim["Simulate -AutoAllow<br/>no Defender changes"]
+```
+
+> [!WARNING]
+> `-AutoAllow` without `-WhatIf` changes real Defender preferences and requires elevation (omit `-NoElevate` so the script can prompt). `BLOCKED` verdicts are **never** auto-allowed, even with `-IncludeHighRisk` — that flag only admits `CAUTION`/`HIGH`.
+
 ## Parameters
 
 | Parameter | Type | Description |

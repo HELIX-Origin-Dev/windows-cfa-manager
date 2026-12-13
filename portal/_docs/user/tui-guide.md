@@ -18,6 +18,19 @@ The TUI uses the two-pane layout shared by HELIX Origin console tools (future HE
 
 Borders use rounded line glyphs in UTF-8 and solid block elements in OEM codepages so they render as solid lines in every console font; the Start scripts/launchers force UTF-8 output.
 
+```mermaid
+flowchart TD
+    Dash["Dashboard"] --> Audit["[1] Allowed Apps<br/>bulk manage + safety audit"]
+    Dash --> Scan["[2] Folder Scan<br/>safe bulk add"]
+    Dash --> Events["[3] Block Events 1123/1124<br/>review + bulk-allow"]
+    Dash --> Folders["[4] Protected Folders<br/>add / bulk-remove"]
+    Dash --> Backups["[5] Backups & Restore<br/>JSON snapshots"]
+    Dash --> Policy["[6] Safety Policy<br/>checks + CFA mode"]
+    Audit -->|"X: clean MISSING/BLOCKED<br/>(after automatic backup)"| Dash
+    Scan -->|"S: MpCmdRun scan,<br/>then add SAFE"| Dash
+    Events -->|"bulk-allow legitimate"| Dash
+```
+
 ## Global Multi-Select Controls
 
 Every list view shares the same compact keyboard layout:
@@ -40,6 +53,9 @@ Every list view shares the same compact keyboard layout:
    - Audits every currently whitelisted executable in Defender against the `SafetyScanner`.
    - Highlights `MISSING` (deleted/moved apps) and `BLOCKED` (unsafe binaries) clearly.
    - Press `[X]` to one-step clean all `MISSING` and `BLOCKED` entries after an automatic JSON backup.
+
+   > [!TIP]
+   > The backup-before-clean behavior is deliberate: `[X]` snapshots first, so a bulk clean gone wrong is one restore away in view `[5]`.
 2. **`[2]` Folder Scan — Safe Bulk Add**
    - Pick a folder via the native Windows folder dialog or type a path.
    - Recursively discovers `.exe` files (skipping reparse points to prevent loops), skips already-whitelisted apps, and pre-selects only `SAFE` binaries.
