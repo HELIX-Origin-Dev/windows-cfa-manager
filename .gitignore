@@ -1,5 +1,6 @@
-# Local build & mdBook output
-book/
+# Local build & portal output
+portal/_site/
+portal/data/*.json
 dist/
 build/
 

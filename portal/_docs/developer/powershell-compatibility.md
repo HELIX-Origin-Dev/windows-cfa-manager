@@ -1,0 +1,18 @@
+---
+title: "PowerShell 5.1 & 7+ Standards"
+description: "Every script and module in Windows CFA Manager must run cleanly under both Windows PowerShell 5.1 ( Desktop ) and PowerShell 7+ ( Core )."
+slug: "developer/powershell-compatibility"
+category: "Developer"
+weight: 7
+---
+
+Every script and module in Windows CFA Manager must run cleanly under both **Windows PowerShell 5.1 (`Desktop`)** and **PowerShell 7+ (`Core`)**.
+
+## Syntax Rules
+
+- **Strict Mode Everywhere:** Start every `.psm1` and `.ps1` file with `Set-StrictMode -Version Latest`.
+- **Forbidden PS 7-Only Operators:** Never use `??`, `??=`, `?:`, `&&`, `||`, or `ForEach-Object -Parallel`. The test suite enforces this via `[System.Management.Automation.Language.Parser]::ParseFile` token inspection.
+- **Explicit Array Wrapping:** Wrap pipeline/collection results with `@(...)` before reading `.Count` under `Set-StrictMode`.
+- **Atomic ACL Bitmasks:** When checking `[System.Security.AccessControl.FileSystemRights]`, mask only atomic write bits (`WriteData`, `AppendData`, `DeleteSubdirectoriesAndFiles`, `ChangePermissions`, `TakeOwnership`). Never `-bor` composite masks like `Modify` or `FullControl`, which include `ReadAndExecute` / `Synchronize` bits and cause false positives on read-only folders like `C:\Windows`.
+- **Unicode Fallback:** Detect UTF-8 console encoding (`[Console]::OutputEncoding.CodePage -eq 65001` or `$env:WT_SESSION`) in `Theme.psm1` and fall back to clean 7-bit ASCII box characters in legacy `conhost.exe`.
+- **Reparse Point Safety:** Skip `[System.IO.FileAttributes]::ReparsePoint` directories during recursive scans so symlinks and junctions cannot trigger infinite traversal loops.
