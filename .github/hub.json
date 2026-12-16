@@ -1,0 +1,15 @@
+{
+  "exclude": false,
+  "display_name": "Windows CFA Manager",
+  "category": "Windows Security TUI",
+  "fallback_description": "Compact PowerShell 5.1 & 7+ TUI and CLI for safely bulk-managing Windows Defender Controlled Folder Access with multi-layer safety scanning and JSON rollback snapshots.",
+  "featured": false,
+  "docs_title": "Windows CFA Manager Docs",
+  "docs_url": "https://windows-cfa-manager.helix-origin.club/",
+  "icon": ".github/branding/logo/png/windows-cfa-manager-256x256-dark.png",
+  "icon_light": ".github/branding/logo/png/windows-cfa-manager-256x256-light.png",
+  "preview_image": ".github/branding/social/github-social-preview-1280x640-dark.png",
+  "preview_image_light": ".github/branding/social/github-social-preview-1280x640-light.png",
+  "platforms": ["Windows", "PowerShell 5.1", "PowerShell 7+"],
+  "topics": ["helix-origin", "windows", "powershell", "tui", "windows-defender", "security", "cfa"]
+}
