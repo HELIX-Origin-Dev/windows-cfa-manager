@@ -1,4 +1,9 @@
-name: CI
+# CI — thin trigger into the org test gate (helix-test-lab).
+# All test logic lives in the lab's gate profiles; this file only names
+# the repo, the ref, the profile, and this repo's headless smoke command.
+# The powershell profile runs the suite under both Windows PowerShell
+# 5.1 and PowerShell 7.
+name: ci
 
 on:
   push:
@@ -11,27 +16,11 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Test (${{ matrix.shell }})
-    runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shell:
-          - powershell
-          - pwsh
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Run automated test suite (${{ matrix.shell }})
-        shell: pwsh
-        run: |
-          & ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Smoke test headless CLI (-ScanFolder -WhatIf)
-        shell: pwsh
-        run: |
-          & ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File .\Start-CfaManager.ps1 -ScanFolder "$env:SystemRoot\System32\WindowsPowerShell\v1.0" -WhatIf -AutoAllow
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  cross-platform:
+    uses: HELIX-Origin-Dev/helix-test-lab/.github/workflows/test-matrix.yml@main
+    with:
+      repository: HELIX-Origin-Dev/windows-cfa-manager
+      ref: ${{ github.sha }}
+      profile: powershell
+      smoke_command: '{shell} -NoProfile -ExecutionPolicy Bypass -File Start-CfaManager.ps1 -ScanFolder "%SystemRoot%\System32\WindowsPowerShell\v1.0" -WhatIf -AutoAllow'
+    secrets: inherit
