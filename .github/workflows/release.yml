@@ -36,7 +36,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   package:
-    name: Package & Draft GitHub Release
+    name: Package & Publish GitHub Release
     needs: verify
     runs-on: windows-latest
     steps:
@@ -117,7 +117,7 @@ jobs:
           $hash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $pkgName.zip" | Set-Content -LiteralPath $sumPath -Encoding ascii
 
-      - name: Create Draft GitHub Release
+      - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
         shell: pwsh
@@ -142,6 +142,5 @@ jobs:
           Set-Content -LiteralPath $notesPath -Value ($notesHeader + "`r`n" + ($notes -join "`r`n")) -Encoding UTF8
 
           gh release create $tag $zipPath $sumPath `
-            --draft `
             --title "Windows CFA Manager $tag" `
             --notes-file $notesPath
