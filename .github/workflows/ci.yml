@@ -3,7 +3,8 @@
 # the repo, the ref, the profile, and this repo's headless smoke command.
 # The powershell profile runs the suite under both Windows PowerShell
 # 5.1 and PowerShell 7.
-name: ci
+name: CI
+run-name: "CI · ${{ github.event_name }} · ${{ github.ref_name }}"
 
 on:
   push:
