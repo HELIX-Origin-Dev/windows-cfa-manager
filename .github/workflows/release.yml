@@ -142,6 +142,7 @@ jobs:
 
           # Draft notes from the CHANGELOG section for this version (not auto-generated).
           $displayName = 'Windows CFA Manager'
+          $notesPath = '.release-notes.md'
           $version = $tag.TrimStart('v')
           $sectionLines = New-Object System.Collections.Generic.List[string]
           $releaseDate = ''
