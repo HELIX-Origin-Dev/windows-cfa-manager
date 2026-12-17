@@ -15,9 +15,11 @@ flowchart LR
     Entry --> Safety["Security/SafetyScanner.psm1"]
     Entry --> Engine["Core/CfaEngine.psm1"]
     Entry --> Theme["UI/Theme.psm1"]
+    Entry --> Frame["UI/Frame.psm1"]
     Entry --> Controls["UI/Controls.psm1"]
     Entry --> Views["UI/Views.psm1"]
     Views --> Controls
+    Views --> Frame
     Views --> Theme
     Views --> Engine
     Views --> Safety
@@ -33,6 +35,7 @@ flowchart LR
 | **Elevation** | `src/Core/Elevation.psm1` | Administrator token detection, Defender cmdlet availability check, `MpCmdRun.exe` discovery, and UAC `runas` relaunch preserving the active PowerShell binary (`pwsh` vs `powershell`). |
 | **SafetyScanner** | `src/Security/SafetyScanner.psm1` | Multi-layer executable risk engine (`Test-CfaExecutableSafety`), recursive loop-safe folder scan (`Invoke-FolderExecutableScan`), atomic write ACL check (`Test-DirectoryWorldWritable`), and `MpCmdRun.exe` scan wrapper (`Invoke-DefenderThreatScan`). |
 | **CfaEngine** | `src/Core/CfaEngine.psm1` | Defender CFA reads (`Get-CfaState`), batch + per-item fallback bulk add/remove, protected folders management, mode updates, Event Log `1123`/`1124` queries, and JSON backup/restore. |
-| **Theme** | `src/UI/Theme.psm1` | Two-pane TUI chrome (cyan title bar, rounded panels, segmented hint footer), adaptive Unicode/OEM/ASCII glyphs, safe console dimension reading, left/right string truncation, and risk colors. |
+| **Theme** | `src/UI/Theme.psm1` | Canonical glyph standard (adaptive Unicode/OEM/ASCII sets), safe console dimension reading, left/right string truncation, and risk colors. |
+| **Frame** | `src/UI/Frame.psm1` | Three-pane rendering (framed title/console/bottom bars, aligned panes, content-diff updates, wrap/colorize/denoise helpers); glyphs via Theme + `ConvertTo-FrameGlyphs`. |
 | **Controls** | `src/UI/Controls.psm1` | Keyboard reader, confirmation/input prompts, native WinForms folder picker, and flicker-free scrollable multi-select list (`Invoke-TuiMultiSelectList`). |
 | **Views** | `src/UI/Views.psm1` | Dashboard loop (`Start-CfaTuiLoop`) and all 6 interactive management screens. |

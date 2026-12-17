@@ -1,13 +1,20 @@
 ﻿Set-StrictMode -Version Latest
 
+# Views.psm1 — screen logic on the shared three-pane frame (Frame.psm1).
+# View logic, key handling, and flows are preserved from the pre-three-pane
+# version; rendering goes through Draw-ThreePane (left actions/list,
+# DETAILS & STATUS right, CONSOLE tail below, framed bottom bar).
+
 function Show-PauseMessage {
     param(
         [string]$Message,
         [ConsoleColor]$Color = 'Green'
     )
-    Write-Host ''
-    Write-Host "  $Message" -ForegroundColor $Color
-    Write-Host '  Press any key to continue...' -ForegroundColor DarkGray
+    Add-TuiConsoleLine -Line $Message
+    $null = Draw-ThreePane -Key "pause|$Message" -Title 'Windows CFA Manager' -LeftTitle 'MESSAGE' `
+        -LeftLines @('Press any key to continue...') `
+        -DetailLines @($Message, '', 'Press any key to continue...') `
+        -BottomLeft 'Press any key to continue' -BottomRight 'Message'
     $null = Read-TuiKey
 }
 
@@ -21,9 +28,11 @@ function Show-AllowedAppsView {
 
     while ($true) {
         $state = Get-CfaState
-        Write-TuiHeader -ViewTitle 'Allowed Apps — Auditing Whitelist...' -EnvStatus $EnvStatus -CfaState $state
-        Write-Host ''
-        Write-Host "  Auditing $($state.AllowedCount) whitelisted executable(s) against Safety Scanner..." -ForegroundColor Cyan
+        $null = Draw-ThreePane -Key 'allowed-audit' -Title 'Allowed Apps — Auditing Whitelist...' `
+            -RightText (Get-TuiRightText -EnvStatus $EnvStatus) -LeftTitle 'AUDIT' `
+            -LeftLines @('Auditing whitelist...') `
+            -DetailLines @("Auditing $($state.AllowedCount) whitelisted executable(s) against Safety Scanner...") `
+            -BottomLeft 'Working - please wait' -BottomRight 'Allowed Apps'
 
         $audited = New-Object System.Collections.Generic.List[psobject]
         foreach ($appPath in $state.AllowedApps) {
@@ -41,6 +50,7 @@ function Show-AllowedAppsView {
                 DefaultSelect = $false
             })
         }
+        Add-TuiConsoleLine -Line "Audited $($state.AllowedCount) whitelisted executable(s)"
 
         $res = Invoke-TuiMultiSelectList `
             -ViewTitle 'Allowed Apps — Bulk Manage & Audit' `
@@ -113,13 +123,11 @@ function Show-FolderScanBulkAddView {
     )
 
     $state = Get-CfaState
-    Write-TuiHeader -ViewTitle 'Folder Scan & Safe Bulk Add' -EnvStatus $EnvStatus -CfaState $state
-    Write-Host ''
-    Write-Host '  Choose how to pick the folder to scan for executables:' -ForegroundColor White
-    Write-Host '    [1] Open Windows Folder Browser Dialog' -ForegroundColor Cyan
-    Write-Host '    [2] Enter Folder Path Manually' -ForegroundColor Cyan
-    Write-Host '    [Esc] Cancel & Back' -ForegroundColor DarkGray
-    Write-Host ''
+    $null = Draw-ThreePane -Key 'scan-choose' -Title 'Folder Scan & Safe Bulk Add' `
+        -RightText (Get-TuiRightText -EnvStatus $EnvStatus) -LeftTitle 'SCAN SOURCE' `
+        -LeftLines @('[1] Open Windows Folder Browser Dialog', '[2] Enter Folder Path Manually', '[Esc] Cancel & Back') `
+        -DetailLines @('Choose how to pick the folder to scan for executables:') `
+        -BottomLeft '[1] Browse Folder  [2] Type Path  [Esc] Back' -BottomRight 'Folder Scan'
 
     $targetDir = ''
     while ($true) {
@@ -140,12 +148,14 @@ function Show-FolderScanBulkAddView {
         return
     }
 
-    Write-TuiHeader -ViewTitle 'Scanning Folder...' -EnvStatus $EnvStatus -CfaState $state
-    Write-Host ''
-    Write-Host "  Scanning $targetDir (max depth $($Policy.ScanRecursiveMaxDepth))..." -ForegroundColor Cyan
-    Write-Host '  Checking PE headers, LOLBin rules, Authenticode signatures, and folder ACLs...' -ForegroundColor DarkGray
+    $null = Draw-ThreePane -Key 'folder-scan' -Title 'Scanning Folder...' `
+        -RightText (Get-TuiRightText -EnvStatus $EnvStatus) -LeftTitle 'SCAN SOURCE' `
+        -LeftLines @('Scanning...', $targetDir) `
+        -DetailLines @("Scanning $targetDir (max depth $($Policy.ScanRecursiveMaxDepth))...", 'Checking PE headers, LOLBin rules, Authenticode signatures, and folder ACLs...') `
+        -BottomLeft 'Working - please wait' -BottomRight 'Folder Scan'
 
     $candidates = @(Invoke-FolderExecutableScan -DirectoryPath $targetDir -MaxDepth $Policy.ScanRecursiveMaxDepth -Policy $Policy -AlreadyAllowed $state.AllowedApps)
+    Add-TuiConsoleLine -Line "Scanned $targetDir — $($candidates.Count) candidate(s)"
     if ($candidates.Count -eq 0) {
         Show-PauseMessage -Message 'No new un-whitelisted .exe files found in that folder.' -Color Yellow
         return
@@ -185,13 +195,11 @@ function Show-FolderScanBulkAddView {
                 Show-PauseMessage -Message 'MpCmdRun.exe not found on this system.' -Color Yellow
                 continue
             }
-            Write-Host ''
-            Write-Host "  Running Windows Defender threat scan on $($toScan.Count) file(s)..." -ForegroundColor Cyan
+            Add-TuiConsoleLine -Line "Defender threat scan: $($toScan.Count) file(s)..."
             $threats = 0
             foreach ($f in $toScan) {
                 $scanRes = Invoke-DefenderThreatScan -FilePath $f.Path -MpCmdRunPath $EnvStatus.MpCmdRunPath
-                $col = if ($scanRes.Clean) { 'Green' } else { 'Red' }
-                Write-Host "    [$($scanRes.ExitCode)] $($f.FileName): $($scanRes.Message)" -ForegroundColor $col
+                Add-TuiConsoleLine -Line "[$($scanRes.ExitCode)] $($f.FileName): $($scanRes.Message)"
                 if (-not $scanRes.Clean -and $scanRes.ExitCode -eq 2) {
                     $f.RiskLevel = 'BLOCKED'
                     $f.CanAllow = $false
@@ -235,9 +243,11 @@ function Show-RecentBlockedEventsView {
     )
 
     $state = Get-CfaState
-    Write-TuiHeader -ViewTitle 'Recent CFA Blocked Events (1123 / 1124)' -EnvStatus $EnvStatus -CfaState $state
-    Write-Host ''
-    Write-Host '  Reading Windows Defender Operational Event Log...' -ForegroundColor Cyan
+    $null = Draw-ThreePane -Key 'events-read' -Title 'Recent CFA Blocked Events (1123 / 1124)' `
+        -RightText (Get-TuiRightText -EnvStatus $EnvStatus) -LeftTitle 'EVENT LOG' `
+        -LeftLines @('Reading event log...') `
+        -DetailLines @('Reading Windows Defender Operational Event Log...') `
+        -BottomLeft 'Working - please wait' -BottomRight 'Blocked Events'
 
     $events = @(Get-RecentCfaBlockedEvents -MaxEvents 80)
     $candidates = New-Object System.Collections.Generic.List[psobject]
@@ -255,6 +265,7 @@ function Show-RecentBlockedEventsView {
             TargetPath    = $ev.TargetPath
         })
     }
+    Add-TuiConsoleLine -Line "Blocked events read: $($events.Count) total, $($candidates.Count) un-whitelisted"
 
     if ($candidates.Count -eq 0) {
         Show-PauseMessage -Message 'No recent un-whitelisted CFA block events (ID 1123/1124) found.' -Color Green
@@ -442,21 +453,21 @@ function Show-SafetyPolicyView {
 
     while ($true) {
         $state = Get-CfaState
-        Write-TuiHeader -ViewTitle 'Safety Policy & CFA Protection Mode' -EnvStatus $EnvStatus -CfaState $state
-        Write-Host ''
+        $leftLines = @()
         for ($i = 0; $i -lt $toggles.Count; $i++) {
             $t = $toggles[$i]
             $val = [bool]$Policy.($t.Key)
             $tag = if ($val) { '[ON ]' } else { '[OFF]' }
-            Write-Host "  [$($i + 1)] " -NoNewline -ForegroundColor Cyan
-            Write-Host "$tag " -NoNewline -ForegroundColor $(if ($val) { 'Green' } else { 'Yellow' })
-            Write-Host $t.Label -ForegroundColor Gray
+            $leftLines += "[$($i + 1)] $tag $($t.Label)"
         }
-        Write-Host ''
-        Write-Host '  CFA Protection Mode (Requires Admin):' -ForegroundColor White
-        Write-Host '    [E] Enable (Block)    [A] Audit Only    [D] Disable' -ForegroundColor Cyan
-        Write-Host ''
-        Write-TuiFooter -HintText '[1-8] Toggle Safety Rule  [E/A/D] Set CFA Mode  [Esc] Save & Back'
+        $detailLines = @(
+            'CFA Protection Mode (Requires Admin):',
+            '[E] Enable (Block)    [A] Audit Only    [D] Disable'
+        )
+        $null = Draw-ThreePane -Key 'policy' -Title 'Safety Policy & CFA Protection Mode' `
+            -RightText (Get-TuiRightText -EnvStatus $EnvStatus) -LeftTitle 'SAFETY POLICY' `
+            -LeftLines $leftLines -DetailLines $detailLines `
+            -BottomLeft '[1-8] Toggle Safety Rule  [E/A/D] Set CFA Mode  [Esc] Save & Back' -BottomRight 'Safety Policy'
 
         $k = Read-TuiKey
         if ($k.Key -eq [ConsoleKey]::Escape) {
@@ -497,6 +508,16 @@ function Start-CfaTuiLoop {
     $policy = Get-SafetyPolicy
     $g = Get-TuiGlyphs
 
+    $appTitle = 'WINDOWS CFA MANAGER'
+    try {
+        $repoDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+        $versionFile = Join-Path $repoDir 'VERSION'
+        if (Test-Path -LiteralPath $versionFile) {
+            $versionText = (Get-Content -LiteralPath $versionFile -Raw).Trim()
+            if ($versionText) { $appTitle = "WINDOWS CFA MANAGER v$versionText" }
+        }
+    } catch { }
+
     $menuItems = @(
         @{ Key = '1'; Title = 'Allowed Apps — Bulk Manage & Safety Audit'; Desc = 'Inspect, filter, audit stale/risky entries, and bulk-remove' },
         @{ Key = '2'; Title = 'Folder Scan — Safe Bulk Add';               Desc = 'Scan any folder with LOLBin, PE, Signature & Defender checks' },
@@ -506,164 +527,102 @@ function Start-CfaTuiLoop {
         @{ Key = '6'; Title = 'Safety Policy & CFA Protection Mode';       Desc = 'Configure scanner rules and switch Block / Audit / Disabled' }
     )
 
+    try { [Console]::CursorVisible = $false } catch { }
     $cursor = 0
-    while ($true) {
-        $envStatus = Get-DefenderEnvironmentStatus
-        $state = Get-CfaState
+    try {
+        while ($true) {
+            $envStatus = Get-DefenderEnvironmentStatus
+            $state = Get-CfaState
 
-        Write-TuiHeader -ViewTitle 'Dashboard' -EnvStatus $envStatus -CfaState $state
-
-        # Two-pane dashboard: ACTIONS (left) + DETAILS & STATUS (right)
-        $dimDash = Get-ConsoleDimensions
-        $leftW = [Math]::Max(32, [Math]::Min(56, [Math]::Floor($dimDash.Width * 0.44)))
-        $rightW = [Math]::Max(24, $dimDash.Width - $leftW - 1)
-        $leftInner = [Math]::Max(1, $leftW - 2)
-        $rightInner = [Math]::Max(1, $rightW - 2)
-        $leftBorder = [ConsoleColor]::Cyan
-        $rightBorder = [ConsoleColor]::Gray
-        $highlightBg = [ConsoleColor]::DarkBlue
-
-        $modeColor = switch ($state.ModeCode) {
-            1 { 'Green' }
-            2 { 'Yellow' }
-            0 { 'Red' }
-            default { 'Gray' }
-        }
-        $privValue = if ($envStatus.IsAdministrator) { 'Administrator' } else { 'Standard (read-only)' }
-        $privColor = if ($envStatus.IsAdministrator) { 'Green' } else { 'Yellow' }
-        $rightLines = @(
-            @{ Kind = 'kv'; Label = 'CFA Mode'; Value = [string]$state.ModeLabel; ValueColor = $modeColor },
-            @{ Kind = 'kv'; Label = 'Allowed Apps'; Value = [string]$state.AllowedCount; ValueColor = 'White' },
-            @{ Kind = 'kv'; Label = 'Protected Folders'; Value = [string]$state.ProtectedCount; ValueColor = 'White' },
-            @{ Kind = 'kv'; Label = 'Privilege'; Value = $privValue; ValueColor = $privColor },
-            @{ Kind = 'kv'; Label = 'PowerShell'; Value = "PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)"; ValueColor = 'White' },
-            @{ Kind = 'sep' },
-            @{ Kind = 'text'; Text = 'NOTES:'; Fg = 'White' }
-        )
-        if ($state.Error) {
-            $rightLines += @{ Kind = 'text'; Text = "Could not read Defender prefs: $($state.Error)"; Fg = 'Red' }
-        } elseif (-not $envStatus.IsAdministrator) {
-            $rightLines += @{ Kind = 'text'; Text = 'Running in READ-ONLY mode.'; Fg = 'Yellow' }
-            $rightLines += @{ Kind = 'text'; Text = 'Press [E] to relaunch elevated.'; Fg = 'Yellow' }
-        } else {
-            $rightLines += @{ Kind = 'text'; Text = 'Running as Administrator.'; Fg = 'Green' }
-            $rightLines += @{ Kind = 'text'; Text = 'All actions available.'; Fg = 'Gray' }
-        }
-
-        $totalLines = [Math]::Max($menuItems.Count + 2, $rightLines.Count + 2)
-        $kvLabelW = 17
-
-        for ($i = 0; $i -lt $totalLines; $i++) {
-            if ($i -eq 0) {
-                Write-Host ($g.TLq + $g.BTop + ' ') -NoNewline -ForegroundColor $leftBorder
-                Write-Host 'ACTIONS' -NoNewline -ForegroundColor Cyan
-                Write-Host (' ' + ($g.BTop * [Math]::Max(0, $leftW - 12)) + $g.TRq) -NoNewline -ForegroundColor $leftBorder
-            } elseif ($i -eq $totalLines - 1) {
-                Write-Host ($g.BLq + ($g.BBottom * [Math]::Max(0, $leftW - 2)) + $g.BRq) -NoNewline -ForegroundColor $leftBorder
-            } elseif (($i - 1) -lt $menuItems.Count) {
-                $m = $menuItems[$i - 1]
-                $isCur = (($i - 1) -eq $cursor)
-                $ptr = if ($isCur) { $g.Ptr } else { ' ' }
-                $keySeg = " $ptr [$($m.Key)] "
-                $avail = [Math]::Max(10, $leftInner - $keySeg.Length)
-                $titleFit = Format-TruncatedText -Text $m.Title -MaxLength $avail
-                $descFit = ''
-                $descRoom = $avail - $titleFit.Length - 3
-                if ($descRoom -ge 8) {
-                    $descFit = Format-TruncatedText -Text " — $($m.Desc)" -MaxLength $descRoom
-                }
-                $trailLen = [Math]::Max(0, $leftInner - $keySeg.Length - $titleFit.Length - $descFit.Length)
-                $trail = ' ' * $trailLen
-
-                Write-Host $g.BLeft -NoNewline -ForegroundColor $leftBorder
-                if ($isCur) {
-                    Write-Host $keySeg -NoNewline -ForegroundColor White -BackgroundColor $highlightBg
-                    Write-Host $titleFit -NoNewline -ForegroundColor White -BackgroundColor $highlightBg
-                    Write-Host ($descFit + $trail) -NoNewline -ForegroundColor Gray -BackgroundColor $highlightBg
-                } else {
-                    Write-Host $keySeg -NoNewline -ForegroundColor DarkCyan
-                    Write-Host $titleFit -NoNewline -ForegroundColor White
-                    Write-Host ($descFit + $trail) -NoNewline -ForegroundColor DarkGray
-                }
-                Write-Host $g.BRight -NoNewline -ForegroundColor $leftBorder
+            $privValue = if ($envStatus.IsAdministrator) { 'Administrator' } else { 'Standard (read-only)' }
+            $detailLines = @(
+                "CFA Mode: $($state.ModeLabel)",
+                "Allowed Apps: $($state.AllowedCount)",
+                "Protected Folders: $($state.ProtectedCount)",
+                "Privilege: $privValue",
+                "PowerShell: PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)",
+                '',
+                'NOTES:'
+            )
+            if ($state.Error) {
+                $detailLines += "Could not read Defender prefs: $($state.Error)"
+            } elseif (-not $envStatus.IsAdministrator) {
+                $detailLines += 'Running in READ-ONLY mode.'
+                $detailLines += 'Press [E] to relaunch elevated.'
             } else {
-                Write-Host $g.BLeft -NoNewline -ForegroundColor $leftBorder
-                Write-Host (' ' * $leftInner) -NoNewline
-                Write-Host $g.BRight -NoNewline -ForegroundColor $leftBorder
+                $detailLines += 'Running as Administrator.'
+                $detailLines += 'All actions available.'
             }
 
-            Write-Host ' ' -NoNewline
-
-            if ($i -eq 0) {
-                $rTitle = 'DETAILS & STATUS'
-                Write-Host ($g.TLq + $g.BTop + ' ') -NoNewline -ForegroundColor $rightBorder
-                Write-Host $rTitle -NoNewline -ForegroundColor White
-                Write-Host (' ' + ($g.BTop * [Math]::Max(0, $rightW - 5 - $rTitle.Length)) + $g.TRq) -ForegroundColor $rightBorder
-            } elseif ($i -eq $totalLines - 1) {
-                Write-Host ($g.BLq + ($g.BBottom * [Math]::Max(0, $rightW - 2)) + $g.BRq) -ForegroundColor $rightBorder
-            } else {
-                $rl = $null
-                if (($i - 1) -lt $rightLines.Count) { $rl = $rightLines[$i - 1] }
-
-                Write-Host $g.BLeft -NoNewline -ForegroundColor $rightBorder
-                if ($null -eq $rl) {
-                    Write-Host (' ' * $rightInner) -NoNewline
-                } elseif ($rl.Kind -eq 'sep') {
-                    Write-Host (' ' + ($g.BTop * [Math]::Max(0, $rightInner - 2)) + ' ') -NoNewline -ForegroundColor DarkGray
-                } elseif ($rl.Kind -eq 'kv') {
-                    $valFit = Format-TruncatedText -Text ([string]$rl.Value) -MaxLength ([Math]::Max(0, $rightInner - 2 - $kvLabelW - 3))
-                    $labelSeg = ' ' + ([string]$rl.Label).PadRight($kvLabelW) + ' : '
-                    Write-Host $labelSeg -NoNewline -ForegroundColor Gray
-                    Write-Host $valFit -NoNewline -ForegroundColor $rl.ValueColor
-                    $usedLen = $labelSeg.Length + $valFit.Length
-                    if ($usedLen -lt $rightInner) { Write-Host (' ' * ($rightInner - $usedLen)) -NoNewline }
-                } else {
-                    $fit = Format-TruncatedText -Text ([string]$rl.Text) -MaxLength ([Math]::Max(0, $rightInner - 2))
-                    $line = ' ' + $fit
-                    if ($line.Length -lt $rightInner) { $line = $line + (' ' * ($rightInner - $line.Length)) }
-                    Write-Host $line -NoNewline -ForegroundColor $rl.Fg
-                }
-                Write-Host $g.BRight -ForegroundColor $rightBorder
+            $leftLines = @()
+            for ($i = 0; $i -lt $menuItems.Count; $i++) {
+                $mark = if ($i -eq $cursor) { [string]$g.Ptr } else { ' ' }
+                $leftLines += "$mark [$($menuItems[$i].Key)] $($menuItems[$i].Title)"
             }
-        }
-        $elevHint = if (-not $envStatus.IsAdministrator) { '[E] Elevate Admin  ' } else { '' }
-        Write-TuiFooter -HintText "[Up/Dn] Navigate  [Enter / 1-6] Open  $elevHint[R] Refresh  [Q] Quit"
+            $leftLines += ''
+            $leftLines += $menuItems[$cursor].Desc
 
-        $k = Read-TuiKey
-        $selectedKey = ''
-        switch ($k.Key) {
-            ([ConsoleKey]::UpArrow)   { $cursor = if ($cursor -gt 0) { $cursor - 1 } else { $menuItems.Count - 1 } }
-            ([ConsoleKey]::DownArrow) { $cursor = ($cursor + 1) % $menuItems.Count }
-            ([ConsoleKey]::Enter)     { $selectedKey = $menuItems[$cursor].Key }
-            ([ConsoleKey]::Q)         { Clear-Host; return }
-            ([ConsoleKey]::Escape)    { Clear-Host; return }
-            ([ConsoleKey]::R)         { continue }
-            ([ConsoleKey]::E)         {
-                if (-not $envStatus.IsAdministrator) {
-                    try {
-                        Request-ElevatedRestart -EntryScriptPath $EntryScriptPath
-                        return
-                    } catch {
-                        Show-PauseMessage -Message "Elevation cancelled or failed: $($_.Exception.Message)" -Color Yellow
+            $elevHint = if (-not $envStatus.IsAdministrator) { '[E] Elevate Admin  ' } else { '' }
+            $null = Draw-ThreePane -Key 'dashboard' -Title "$appTitle - Dashboard" `
+                -RightText (Get-TuiRightText -EnvStatus $envStatus) -LeftTitle 'ACTIONS' `
+                -LeftLines $leftLines -DetailLines $detailLines `
+                -BottomLeft "[Up/Dn] Navigate  [Enter / 1-6] Open  $elevHint[R] Refresh  [Q] Quit" -BottomRight 'Dashboard'
+
+            $k = Read-TuiKey
+            $selectedKey = ''
+            switch ($k.Key) {
+                ([ConsoleKey]::UpArrow)   { $cursor = if ($cursor -gt 0) { $cursor - 1 } else { $menuItems.Count - 1 } }
+                ([ConsoleKey]::DownArrow) { $cursor = ($cursor + 1) % $menuItems.Count }
+                ([ConsoleKey]::Enter)     { $selectedKey = $menuItems[$cursor].Key }
+                ([ConsoleKey]::Q)         { Clear-Host; return }
+                ([ConsoleKey]::Escape)    { Clear-Host; return }
+                ([ConsoleKey]::R)         { continue }
+                ([ConsoleKey]::E)         {
+                    if (-not $envStatus.IsAdministrator) {
+                        try {
+                            Request-ElevatedRestart -EntryScriptPath $EntryScriptPath
+                            return
+                        } catch {
+                            Show-PauseMessage -Message "Elevation cancelled or failed: $($_.Exception.Message)" -Color Yellow
+                        }
+                    }
+                }
+                default {
+                    if ($k.KeyChar -ge '1' -and $k.KeyChar -le '6') {
+                        $selectedKey = [string]$k.KeyChar
+                        $cursor = [int]$selectedKey - 1
                     }
                 }
             }
-            default {
-                if ($k.KeyChar -ge '1' -and $k.KeyChar -le '6') {
-                    $selectedKey = [string]$k.KeyChar
-                    $cursor = [int]$selectedKey - 1
-                }
-            }
-        }
 
-        switch ($selectedKey) {
-            '1' { Show-AllowedAppsView -EnvStatus $envStatus -Policy $policy -Dirs $dirs }
-            '2' { Show-FolderScanBulkAddView -EnvStatus $envStatus -Policy $policy -Dirs $dirs }
-            '3' { Show-RecentBlockedEventsView -EnvStatus $envStatus -Policy $policy -Dirs $dirs }
-            '4' { Show-ProtectedFoldersView -EnvStatus $envStatus }
-            '5' { Show-BackupsView -EnvStatus $envStatus -Dirs $dirs }
-            '6' { Show-SafetyPolicyView -EnvStatus $envStatus -Policy $policy }
+            switch ($selectedKey) {
+                '1' { Show-AllowedAppsView -EnvStatus $envStatus -Policy $policy -Dirs $dirs }
+                '2' { Show-FolderScanBulkAddView -EnvStatus $envStatus -Policy $policy -Dirs $dirs }
+                '3' { Show-RecentBlockedEventsView -EnvStatus $envStatus -Policy $policy -Dirs $dirs }
+                '4' { Show-ProtectedFoldersView -EnvStatus $envStatus }
+                '5' { Show-BackupsView -EnvStatus $envStatus -Dirs $dirs }
+                '6' { Show-SafetyPolicyView -EnvStatus $envStatus -Policy $policy }
+            }
+            if ($selectedKey) { Reset-TuiFrame }
         }
+    } catch {
+        $errText = ($_ | Out-String)
+        $logPath = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'logs\cfa-manager-tui.log'
+        try {
+            $null = New-Item -ItemType Directory -Path (Split-Path -Parent $logPath) -Force
+            $nl = [Environment]::NewLine
+            ('[' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ']' + $nl + $errText + $nl + '---' + $nl) | Out-File -LiteralPath $logPath -Append -Encoding utf8
+        } catch { }
+        try { [Console]::CursorVisible = $true } catch { }
+        Clear-Host
+        Write-Host 'Windows CFA Manager — crashed. Error:' -ForegroundColor Red
+        Write-Host $errText -ForegroundColor Yellow
+        Write-Host "Full error logged to: $logPath" -ForegroundColor Gray
+        Write-Host 'Press any key to exit...'
+        try { $null = [Console]::ReadKey($true) } catch { }
+        exit 1
+    } finally {
+        try { [Console]::CursorVisible = $true } catch { }
     }
 }
 

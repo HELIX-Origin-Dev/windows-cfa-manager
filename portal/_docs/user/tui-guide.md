@@ -10,11 +10,11 @@ The interactive TUI is designed to fit cleanly inside compact terminal windows (
 
 ## Layout
 
-The TUI uses the two-pane layout shared by HELIX Origin console tools (future HELIX TUIs should reuse this `Theme`/`Controls` pattern):
+The TUI uses the three-pane layout shared by HELIX Origin console tools (reuse this `Theme`/`Frame`/`Controls` pattern):
 
 - **Title bar:** a full-width rounded bar with the app name/version and current view (left) and environment (`PS x.y | READY`/`READ-ONLY`) on the right.
-- **Two panes:** a sky-bordered list/action panel (left) beside a gray **DETAILS & STATUS** panel (right) — dashboard telemetry, or for list views the highlighted item's details, selection counts/filter, and a compact selection progress bar. The highlighted row is a full-width blue band inside the list panel.
-- **Footer:** a rounded hint box with segmented `[Key] Label` hints in sky/gray.
+- **Three panes:** a sky-bordered list/action panel (left) beside a gray **DETAILS & STATUS** panel (right), with a wide **CONSOLE** pane below tailing output and results — dashboard telemetry, or for list views the highlighted item's details, selection counts/filter, and a compact selection progress bar. The highlighted row is marked with the cursor glyph inside the list panel. Frames render once and update in place (no flicker), and the window is never auto-maximized — the layout fits terminal/cmd windows as they are.
+- **Bottom bar:** a framed hint bar directly under the console pane, with segmented `[Key] Label` hints in sky/gray.
 
 Borders use rounded line glyphs in UTF-8 and solid block elements in OEM codepages so they render as solid lines in every console font; the Start scripts/launchers force UTF-8 output.
 

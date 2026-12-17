@@ -4,6 +4,18 @@ All notable changes to **Windows CFA Manager** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.3.0] - 2026-12-17
+
+### Changed
+
+- **Three-pane TUI rewrite:** dashboard, Allowed Apps audit, Folder Scan & Bulk Add, Blocked Events, Protected Folders, Backups, and Safety Policy now render on the org three-pane design — framed title bar (app/version + view, PS/READY|READ-ONLY right), aligned actions/list pane beside a wrapped, colorized DETAILS & STATUS pane, a CONSOLE pane tailing scan/audit/results output, and a framed segmented hint bar. Frames draw once per view+size with content-only updates on navigation (no flicker, no full redraws); pane text is inset from borders; the terminal is never auto-maximized and fits terminal or cmd windows as-is. New `src/UI/Frame.psm1` carries the shared frame primitives adapted to this project's Theme glyphs; confirmation and text-input dialogs render in-pane (buffered editor replaces loose `Read-Host` prompts); Defender threat-scan results stream into the console pane instead of loose writes. View logic, SafetyScanner/Core engines, key handling, and all return shapes are unchanged.
+
+### Fixed
+
+- Shared frame denoiser: plugin-timings block exit now terminates at its footer line, so real output following the block is no longer swallowed.
+
 ## [0.2.0] - 2026-12-11
 
 ### Changed

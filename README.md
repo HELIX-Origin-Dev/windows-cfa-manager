@@ -80,7 +80,8 @@ windows-cfa-manager/
 │   ├── Security/
 │   │   └── SafetyScanner.psm1    # Multi-layer risk classifier & MpCmdRun threat scan wrapper
 │   └── UI/
-│       ├── Theme.psm1            # Two-pane TUI chrome, glyphs, colors
+│       ├── Theme.psm1            # TUI glyphs (canonical standard), colors
+│       ├── Frame.psm1            # Three-pane frame: boxes/bars/console, diff updates
 │       ├── Controls.psm1         # Keyboard reader, multi-select list, folder picker, prompts
 │       └── Views.psm1            # Dashboard and 6 interactive management views
 ├── tests/

@@ -75,6 +75,7 @@ $modulePaths = @(
     (Join-Path $scriptRoot 'src\Security\SafetyScanner.psm1'),
     (Join-Path $scriptRoot 'src\Core\CfaEngine.psm1'),
     (Join-Path $scriptRoot 'src\UI\Theme.psm1'),
+    (Join-Path $scriptRoot 'src\UI\Frame.psm1'),
     (Join-Path $scriptRoot 'src\UI\Controls.psm1'),
     (Join-Path $scriptRoot 'src\UI\Views.psm1')
 )
