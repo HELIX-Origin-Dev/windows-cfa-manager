@@ -1,4 +1,4 @@
-Set-StrictMode -Version Latest
+﻿Set-StrictMode -Version Latest
 
 <#
     Portable Utility Manager-style two-pane layout (compact console form):

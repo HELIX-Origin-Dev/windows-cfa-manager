@@ -1,4 +1,4 @@
-Set-StrictMode -Version Latest
+﻿Set-StrictMode -Version Latest
 
 # Frame.psm1 — three-pane TUI primitives (adapted from HELIX App Manager
 # frame.ps1; glyphs come from Theme.psm1 Get-TuiGlyphs via

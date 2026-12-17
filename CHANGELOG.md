@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
+### Fixed
+
+- **Windows PowerShell 5.1 parsing:** added UTF-8 BOMs to the new frame/control scripts (and Theme). Without a BOM, 5.1 ANSI-decodes UTF-8 literals and byte `0x91` in block glyphs becomes a smart quote that breaks string parsing — the v0.3.0 CI/release legs failed on this (`Frame.psm1` AST parse). All scripts now parse clean under real 5.1.
+
 ## [0.3.0] - 2026-12-17
 
 ### Changed
