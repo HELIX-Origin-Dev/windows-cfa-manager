@@ -228,6 +228,56 @@ jobs:
           $notes.Add('Thanks to everyone who contributed.')
           Set-Content -LiteralPath $notesPath -Value ($notes -join [Environment]::NewLine) -Encoding UTF8
 
-          gh release create $tag $zipPath $sumPath `
-            --title "Windows CFA Manager $tag" `
-            --notes-file $notesPath
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zipPath $sumPath --clobber
+            if ($LASTEXITCODE -ne 0) { throw "asset upload failed for $tag" }
+            gh release edit $tag --notes-file $notesPath --draft=false
+            if ($LASTEXITCODE -ne 0) { throw "release update failed for $tag" }
+            Write-Host "Updated existing release $tag (assets + notes)."
+          } else {
+            gh release create $tag $zipPath $sumPath `
+              --title "Windows CFA Manager $tag" `
+              --notes-file $notesPath
+            if ($LASTEXITCODE -ne 0) { throw "release create failed for $tag" }
+          }
+
+  report-failure:
+    name: Report release failure
+    if: failure() && (needs.verify.result == 'failure' || needs.package.result == 'failure')
+    needs: [verify, package]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open tracking issue on genuine failure
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
+        shell: pwsh
+        run: |
+          # Runner-failed-start probe: a leg with zero steps never ran
+          # (capacity/startup skip) — no issue. A leg that ran and failed
+          # is genuine: open a tracking issue (published release left intact,
+          # NOT deleted) so the fix lands in the next release / late attach.
+          $tag = '${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}'
+          $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          $jobsJson = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/jobs?per_page=100" | ConvertFrom-Json
+          $genuine = @()
+          foreach ($job in $jobsJson.jobs) {
+            $steps = @($job.steps).Count
+            if ($job.conclusion -eq 'failure' -and $steps -gt 0) { $genuine += "$($job.name) (failure, $steps steps)" }
+          }
+          if ($genuine.Count -eq 0) {
+            Write-Host 'No genuine leg failures (capacity/startup skips only) — no issue opened.'
+            exit 0
+          }
+          $bodyLines = @(
+            "Release failed for $tag.",
+            '',
+            'A release leg ran and failed. The published release is left intact (not deleted) — by the time a rescheduled runner runs, the release is already live. Please fix the failure so the next release, or a re-run of this tag to attach late assets, can succeed.',
+            '',
+            'Genuine failures:',
+            ($genuine | ForEach-Object { "- $_" }),
+            '',
+            "Evidence: workflow run $runUrl"
+          )
+          Set-Content -LiteralPath '.release-failure.md' -Value ($bodyLines -join [Environment]::NewLine) -Encoding UTF8
+          gh issue create --title "[release] Release failed for $tag" --body-file .release-failure.md
