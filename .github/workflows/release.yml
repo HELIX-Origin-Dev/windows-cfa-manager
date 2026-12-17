@@ -117,6 +117,19 @@ jobs:
           $hash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $pkgName.zip" | Set-Content -LiteralPath $sumPath -Encoding ascii
 
+      - name: Fail publish on genuine verify failures (runner-skip only exempt)
+        env:
+          VERIFY_RESULT: ${{ needs.verify.result }}
+        shell: pwsh
+        run: |
+          # Runner-failed-start check for the verify matrix legs: the
+          # package job only runs when verify succeeded (needs), and
+          # this explicit gate refuses to publish on any other result
+          # (failure/cancelled/startup_failure) instead of silently
+          # skipping the release.
+          if ($env:VERIFY_RESULT -ne 'success') {
+            throw "Verify job did not succeed (result=$env:VERIFY_RESULT) — refusing to publish."
+          }
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
