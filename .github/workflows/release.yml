@@ -75,7 +75,7 @@ jobs:
           $null = New-Item -ItemType Directory -Path $stageDir -Force
 
           # Copy root runtime entrypoints + packaged README.txt + LICENSE (strictly excluding .md & non-script items)
-          foreach ($f in @('Start-CfaManager.ps1', 'Start-CfaManager.cmd', 'README.txt', 'LICENSE', 'VERSION')) {
+          foreach ($f in @('app.ps1', 'app.cmd', 'README.txt', 'LICENSE', 'VERSION')) {
             if (-not (Test-Path -LiteralPath $f -PathType Leaf)) {
               throw "Required release file missing: $f"
             }

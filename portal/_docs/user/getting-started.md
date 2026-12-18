@@ -20,12 +20,12 @@ weight: 1
 
 ### Option 1: Double-Click Launcher
 
-Run `Start-CfaManager.cmd` from File Explorer or `cmd.exe`. It automatically prefers PowerShell 7 (`pwsh.exe`) when installed and falls back cleanly to Windows PowerShell 5.1 (`powershell.exe`).
+Run `app.cmd` from File Explorer or `cmd.exe`. It automatically prefers PowerShell 7 (`pwsh.exe`) when installed and falls back cleanly to Windows PowerShell 5.1 (`powershell.exe`).
 
 ### Option 2: PowerShell Terminal
 
 ```powershell
-.\Start-CfaManager.ps1
+.\app.ps1
 ```
 
 If you launch without Administrator rights, the header displays `READ-ONLY` and the Dashboard offers `[E] Elevate Admin` to relaunch in an elevated console via UAC.

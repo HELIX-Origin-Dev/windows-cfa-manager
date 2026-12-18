@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Config layout standardized:** main ini stays the generic `config/policy.ini` (org config-layout standard: purpose-named ini files inside `config\`).
 - **Uniform TUI padding:** title bar, bottom bar, and the left actions/list pane now inset text 1 inside their borders, matching the DETAILS/CONSOLE panes (org TUI padding standard).
+- **Entry/launcher renamed to the generic scheme:** `Start-CfaManager.ps1`/`Start-CfaManager.cmd` are now `app.ps1`/`app.cmd` (org naming standard: purpose-generic names, never tool-named).
 
 ## [0.3.0] - 2026-12-17
 

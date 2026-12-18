@@ -40,10 +40,10 @@ Windows Security only lets you add CFA allowed apps one file at a time. **Window
 
 ### Launch Interactive TUI
 
-Double-click `Start-CfaManager.cmd`, or run from PowerShell 5.1 / 7+:
+Double-click `app.cmd`, or run from PowerShell 5.1 / 7+:
 
 ```powershell
-.\Start-CfaManager.ps1
+.\app.ps1
 ```
 
 > Without Administrator privileges, the TUI opens safely in **Read-Only** mode. Press `E` on the Dashboard to relaunch elevated via UAC.
@@ -52,16 +52,16 @@ Double-click `Start-CfaManager.cmd`, or run from PowerShell 5.1 / 7+:
 
 ```powershell
 # Audit all currently whitelisted CFA apps against Safety Scanner
-.\Start-CfaManager.ps1 -Audit
+.\app.ps1 -Audit
 
 # Scan an application folder without making changes
-.\Start-CfaManager.ps1 -ScanFolder "C:\Program Files\MyApp" -WhatIf -AutoAllow
+.\app.ps1 -ScanFolder "C:\Program Files\MyApp" -WhatIf -AutoAllow
 
 # Scan with Windows Defender MpCmdRun and export JSON report
-.\Start-CfaManager.ps1 -ScanFolder "C:\Program Files\MyApp" -RunDefenderScan -Json
+.\app.ps1 -ScanFolder "C:\Program Files\MyApp" -RunDefenderScan -Json
 
 # Save a timestamped JSON snapshot of current CFA configuration
-.\Start-CfaManager.ps1 -Backup
+.\app.ps1 -Backup
 ```
 
 ---
@@ -70,8 +70,8 @@ Double-click `Start-CfaManager.cmd`, or run from PowerShell 5.1 / 7+:
 
 ```text
 windows-cfa-manager/
-├── Start-CfaManager.ps1          # Interactive TUI & headless CLI entrypoint
-├── Start-CfaManager.cmd          # Double-click launcher (prefers pwsh, falls back to powershell)
+├── app.ps1          # Interactive TUI & headless CLI entrypoint
+├── app.cmd          # Double-click launcher (prefers pwsh, falls back to powershell)
 ├── src/
 │   ├── Core/
 │   │   ├── Config.psm1           # App metadata, modular config/policy.ini, AppData paths

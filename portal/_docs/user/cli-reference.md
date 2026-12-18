@@ -1,12 +1,12 @@
 ---
 title: "Headless CLI & Automation"
-description: "In addition to the interactive TUI, Start-CfaManager.ps1 supports non-interactive switches for audits, scheduled tasks, and scripted workstation provisioning."
+description: "In addition to the interactive TUI, app.ps1 supports non-interactive switches for audits, scheduled tasks, and scripted workstation provisioning."
 slug: "user/cli-reference"
 category: "User"
 weight: 4
 ---
 
-In addition to the interactive TUI, `Start-CfaManager.ps1` supports non-interactive switches for audits, scheduled tasks, and scripted workstation provisioning.
+In addition to the interactive TUI, `app.ps1` supports non-interactive switches for audits, scheduled tasks, and scripted workstation provisioning.
 
 ```mermaid
 flowchart LR
@@ -44,23 +44,23 @@ flowchart LR
 ### Audit Existing Whitelist (JSON)
 
 ```powershell
-.\Start-CfaManager.ps1 -Audit -Json | Out-File cfa-audit.json -Encoding UTF8
+.\app.ps1 -Audit -Json | Out-File cfa-audit.json -Encoding UTF8
 ```
 
 ### Dry-Run a Folder Scan
 
 ```powershell
-.\Start-CfaManager.ps1 -ScanFolder "C:\Program Files\MyStudio" -AutoAllow -WhatIf
+.\app.ps1 -ScanFolder "C:\Program Files\MyStudio" -AutoAllow -WhatIf
 ```
 
 ### Scan with Defender + Auto-Whitelist Safe Apps (Elevated)
 
 ```powershell
-.\Start-CfaManager.ps1 -ScanFolder "C:\Program Files\MyStudio" -RunDefenderScan -AutoAllow
+.\app.ps1 -ScanFolder "C:\Program Files\MyStudio" -RunDefenderScan -AutoAllow
 ```
 
 ### Create a Pre-Maintenance Backup
 
 ```powershell
-.\Start-CfaManager.ps1 -Backup
+.\app.ps1 -Backup
 ```

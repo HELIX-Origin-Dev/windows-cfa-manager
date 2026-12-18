@@ -1,16 +1,16 @@
 ---
 title: "Architecture & Modules"
-description: "Windows CFA Manager is organized into decoupled, single-responsibility PowerShell modules (.psm1 ) imported in strict dependency order by Start-CfaManager.ps1."
+description: "Windows CFA Manager is organized into decoupled, single-responsibility PowerShell modules (.psm1 ) imported in strict dependency order by app.ps1."
 slug: "developer/architecture"
 category: "Developer"
 weight: 6
 ---
 
-Windows CFA Manager is organized into decoupled, single-responsibility PowerShell modules (`.psm1`) imported in strict dependency order by `Start-CfaManager.ps1`.
+Windows CFA Manager is organized into decoupled, single-responsibility PowerShell modules (`.psm1`) imported in strict dependency order by `app.ps1`.
 
 ```mermaid
 flowchart LR
-    Entry["Start-CfaManager.ps1"] --> Config["Core/Config.psm1"]
+    Entry["app.ps1"] --> Config["Core/Config.psm1"]
     Entry --> Elev["Core/Elevation.psm1"]
     Entry --> Safety["Security/SafetyScanner.psm1"]
     Entry --> Engine["Core/CfaEngine.psm1"]

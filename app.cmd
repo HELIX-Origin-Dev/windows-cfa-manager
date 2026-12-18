@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 chcp 65001 >nul
 set "SCRIPT_DIR=%~dp0"
 set "INI_FILE=%SCRIPT_DIR%config\powershell.ini"
-set "ENTRY_SCRIPT=%SCRIPT_DIR%Start-CfaManager.ps1"
+set "ENTRY_SCRIPT=%SCRIPT_DIR%app.ps1"
 
 rem ── Resolve PowerShell: [powershell] path= in powershell.ini (portable
 rem    PS7) -> installed PS7 (known locations / registry / PATH) -> PS 5.1 ──
