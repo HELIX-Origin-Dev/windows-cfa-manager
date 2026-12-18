@@ -1,8 +1,7 @@
 # Windows CFA Manager documentation — configuration for the Obsidian theme.
-# Docs-only site: content lives in _docs/ (converted from the former
-# mdBook docs/ folder); configuration is per site, here in _config.yml.
-# Consumed at build time by scripts/build-pages.mjs and at runtime by
-# assets/js/site-config.js (merged over assets/js/config.js defaults).
+# Docs-only site: content lives in _docs/; configuration is per site,
+# here in _config.yml. Consumed at build time by scripts/build-pages.mjs
+# and at runtime by assets/js/site-config.js (no defaults elsewhere).
 
 title: Windows CFA Manager Documentation
 description: User and developer documentation for Windows CFA Manager — compact PowerShell 5.1 & 7+ TUI and CLI for safely bulk-managing Windows Defender Controlled Folder Access.
@@ -36,8 +35,7 @@ features:
 
 # Discussions host + giscus identity — the single place the host
 # repository is configured (runtime, generator, and announcer all
-# derive owner/repo from here). Replace YOUR-ORG/YOUR-REPO and the
-# giscus category/repo IDs with yours (from giscus.app setup).
+# derive owner/repo from here).
 discussions:
   repo: HELIX-Origin-Dev/.github
   repo_id: R_kgDOWCsWNg
