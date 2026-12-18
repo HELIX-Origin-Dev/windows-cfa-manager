@@ -1,5 +1,5 @@
 ---
-title: "Headless CLI & Automation"
+title: "CLI Reference"
 description: "In addition to the interactive TUI, app.ps1 supports non-interactive switches for audits, scheduled tasks, and scripted workstation provisioning."
 slug: "user/cli-reference"
 category: "User"

@@ -1,7 +1,7 @@
 ---
-title: "TUI Navigation & Views"
+title: "The TUI"
 description: "The interactive TUI is designed to fit cleanly inside compact terminal windows (Windows Terminal, PowerShell console, or legacy conhost.exe ) without visual clutter."
-slug: "user/tui-guide"
+slug: "user/tui"
 category: "User"
 weight: 2
 ---
@@ -10,6 +10,8 @@ The interactive TUI is designed to fit cleanly inside compact terminal windows (
 
 ## Layout
 
+![Windows CFA Manager TUI — three-pane dashboard](/assets/img/tui-preview.png)
+
 The TUI uses the three-pane layout shared by HELIX Origin console tools (reuse this `Theme`/`Frame`/`Controls` pattern):
 
 - **Title bar:** a full-width rounded bar with the app name/version and current view (left) and environment (`PS x.y | READY`/`READ-ONLY`) on the right.
@@ -17,6 +19,8 @@ The TUI uses the three-pane layout shared by HELIX Origin console tools (reuse t
 - **Bottom bar:** a framed hint bar directly under the console pane, with segmented `[Key] Label` hints in sky/gray.
 
 Borders use rounded line glyphs in UTF-8 and solid block elements in OEM codepages so they render as solid lines in every console font; the Start scripts/launchers force UTF-8 output.
+
+![Windows CFA Manager TUI — three-pane dashboard](/assets/img/tui-preview.png)
 
 ```mermaid
 flowchart TD
@@ -31,7 +35,7 @@ flowchart TD
     Events -->|"bulk-allow legitimate"| Dash
 ```
 
-## Global Multi-Select Controls
+## Keybindings
 
 Every list view shares the same compact keyboard layout:
 

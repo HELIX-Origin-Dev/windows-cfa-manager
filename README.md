@@ -20,6 +20,7 @@ Windows Security only lets you add CFA allowed apps one file at a time. **Window
 
 ---
 
+![Windows CFA Manager TUI — three-pane dashboard](portal/assets/img/tui-preview.png)
 ## Key Features
 
 - **Dual-Shell Compatible:** Runs natively on both **Windows PowerShell 5.1** and **PowerShell 7+** with zero third-party dependencies.

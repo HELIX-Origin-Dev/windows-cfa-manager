@@ -30,6 +30,7 @@ flowchart LR
     Apply --> Verify["Verify against Defender<br/>block events 1123 / 1124"]
 ```
 
+![Windows CFA Manager TUI — three-pane dashboard](/assets/img/tui-preview.png)
 ## Core Capabilities
 
 | Feature | Description |
@@ -43,6 +44,6 @@ flowchart LR
 
 ## Where to Start
 
-- **New users:** Start with [Getting Started](/user/getting-started/) and the [TUI Navigation & Views](/user/tui-guide/) guide.
+- **New users:** Start with [Getting Started](/user/getting-started/) and the [TUI Navigation & Views](/user/tui/) guide.
 - **Security review:** Read [Safety Scanner & Risk Tiers](/user/safety-scanner/) to understand every guardrail.
 - **Contributors:** See [Architecture & Modules](/developer/architecture/) and [PowerShell 5.1 & 7+ Standards](/developer/powershell-compatibility/).

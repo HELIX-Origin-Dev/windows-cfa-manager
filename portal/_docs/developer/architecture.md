@@ -1,5 +1,5 @@
 ---
-title: "Architecture & Modules"
+title: "Architecture"
 description: "Windows CFA Manager is organized into decoupled, single-responsibility PowerShell modules (.psm1 ) imported in strict dependency order by app.ps1."
 slug: "developer/architecture"
 category: "Developer"

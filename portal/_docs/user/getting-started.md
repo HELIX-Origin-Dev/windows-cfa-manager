@@ -16,7 +16,7 @@ weight: 1
 
 > **Tamper Protection Note:** If Microsoft Defender Tamper Protection is enabled and managed by policy/Intune, certain mode toggles may require changes directly through Windows Security or Group Policy.
 
-## Launching the TUI
+## Launch
 
 ### Option 1: Double-Click Launcher
 
