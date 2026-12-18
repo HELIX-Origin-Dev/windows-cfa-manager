@@ -30,8 +30,8 @@ Instead of adding apps one file at a time through Windows Security, you can:
 --------------------------------------------------------------------------------
 Interactive TUI:
   1. Extract this release archive to any permanent folder (e.g. C:\Tools\CFA).
-  2. Double-click "Start-CfaManager.cmd"
-     (or run ".\Start-CfaManager.ps1" from PowerShell 5.1 or PowerShell 7+).
+  2. Double-click "app.cmd"
+     (or run ".\app.ps1" from PowerShell 5.1 or PowerShell 7+).
   3. If started without Admin privileges, the TUI opens safely in READ-ONLY
      mode. Press [E] on the Dashboard to relaunch elevated via UAC.
 
@@ -69,17 +69,17 @@ Every executable is classified before it can be whitelisted:
 6. HEADLESS CLI USAGE
 --------------------------------------------------------------------------------
   Audit currently whitelisted CFA apps:
-    .\Start-CfaManager.ps1 -Audit
-    .\Start-CfaManager.ps1 -Audit -Json
+    .\app.ps1 -Audit
+    .\app.ps1 -Audit -Json
 
   Dry-run scanning a folder without changing Defender settings:
-    .\Start-CfaManager.ps1 -ScanFolder "C:\Program Files\MyApp" -AutoAllow -WhatIf
+    .\app.ps1 -ScanFolder "C:\Program Files\MyApp" -AutoAllow -WhatIf
 
   Scan with Windows Defender MpCmdRun and auto-allow SAFE apps (Admin):
-    .\Start-CfaManager.ps1 -ScanFolder "C:\Program Files\MyApp" -RunDefenderScan -AutoAllow
+    .\app.ps1 -ScanFolder "C:\Program Files\MyApp" -RunDefenderScan -AutoAllow
 
   Save a timestamped JSON snapshot of current CFA configuration:
-    .\Start-CfaManager.ps1 -Backup
+    .\app.ps1 -Backup
 
 7. DATA & BACKUP LOCATIONS
 --------------------------------------------------------------------------------

@@ -15,7 +15,7 @@ This roadmap tracks feature milestones for **Windows CFA Manager** by **HELIX Or
 - [x] Compact, flicker-free keyboard TUI with adaptive Unicode/ASCII glyphs for Windows Terminal and legacy `conhost.exe`.
 - [x] Multi-select list control with live `/` search filter, `Space`/`A`/`N` selection, and `BLOCKED` safety guards.
 - [x] Six interactive views: Allowed Apps Audit, Folder Scan Bulk Add, Recent Blocked Events (`1123`/`1124`), Protected Folders, Backups & Restore, and Safety Policy / CFA Mode.
-- [x] Headless CLI flags (`-Audit`, `-ScanFolder`, `-AutoAllow`, `-Backup`, `-WhatIf`, `-Json`) and `Start-CfaManager.cmd` launcher.
+- [x] Headless CLI flags (`-Audit`, `-ScanFolder`, `-AutoAllow`, `-Backup`, `-WhatIf`, `-Json`) and `app.cmd` launcher.
 
 ## Milestone 3 — Verification, CI & Documentation (Complete)
 
