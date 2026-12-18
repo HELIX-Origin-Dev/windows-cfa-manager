@@ -84,10 +84,6 @@ function Show-AllowedAppsView {
                 Show-PauseMessage -Message 'Whitelist is clean! No missing or blocked entries found.' -Color Green
                 continue
             }
-            if (-not $EnvStatus.CanMutateCfa) {
-                Show-PauseMessage -Message "Found $($bad.Count) missing/blocked entries. Run as Administrator to remove them." -Color Yellow
-                continue
-            }
             if (Read-TuiConfirmation -Prompt "Remove all $($bad.Count) MISSING/BLOCKED entries from CFA whitelist?" -Detail 'An automatic JSON backup will be saved first.') {
                 $backupPath = if ($Policy.AutoBackupBeforeChanges) { $Dirs.BackupDir } else { '' }
                 $out = Remove-CfaAllowedAppsBulk -Paths ($bad | ForEach-Object { $_.Path }) -AutoBackupDir $backupPath
@@ -99,10 +95,6 @@ function Show-AllowedAppsView {
         if ($res.Action -eq 'Confirm') {
             if ($res.Selected.Count -eq 0) {
                 Show-PauseMessage -Message 'No items selected. Use Space to select executables to remove.' -Color Yellow
-                continue
-            }
-            if (-not $EnvStatus.CanMutateCfa) {
-                Show-PauseMessage -Message 'Administrator privileges are required to modify Controlled Folder Access.' -Color Yellow
                 continue
             }
             if (Read-TuiConfirmation -Prompt "Remove $($res.Selected.Count) selected app(s) from CFA whitelist?" -Detail 'An automatic JSON backup will be saved before modifying Defender.') {
@@ -218,10 +210,6 @@ function Show-FolderScanBulkAddView {
                 Show-PauseMessage -Message 'No eligible executables selected. Press Space to select.' -Color Yellow
                 continue
             }
-            if (-not $EnvStatus.CanMutateCfa) {
-                Show-PauseMessage -Message 'Administrator privileges are required to add apps to Controlled Folder Access.' -Color Yellow
-                continue
-            }
             $cautionCnt = (@($safePicked | Where-Object { $_.RiskLevel -ne 'SAFE' })).Count
             $detail = if ($cautionCnt -gt 0) { "Includes $cautionCnt CAUTION/HIGH item(s). Auto-backup enabled: $($Policy.AutoBackupBeforeChanges)." } else { "All $($safePicked.Count) executable(s) passed SAFE verification." }
             if (Read-TuiConfirmation -Prompt "Add $($safePicked.Count) executable(s) to Windows Defender CFA Whitelist?" -Detail $detail) {
@@ -294,10 +282,6 @@ function Show-RecentBlockedEventsView {
         }
 
     if ($res.Action -eq 'Confirm' -and $res.Selected.Count -gt 0) {
-        if (-not $EnvStatus.CanMutateCfa) {
-            Show-PauseMessage -Message 'Run as Administrator to whitelist blocked applications.' -Color Yellow
-            return
-        }
         $eligible = @($res.Selected | Where-Object { $_.CanAllow })
         if ($eligible.Count -gt 0 -and (Read-TuiConfirmation -Prompt "Whitelist $($eligible.Count) recently blocked app(s)?")) {
             $backupPath = if ($Policy.AutoBackupBeforeChanges) { $Dirs.BackupDir } else { '' }
@@ -349,24 +333,18 @@ function Show-ProtectedFoldersView {
         if ($res.Action -eq 'Back') { return }
 
         if ($res.Action -eq 'CustomKey' -and $res.Key -eq 'P') {
-            if (-not $EnvStatus.CanMutateCfa) {
-                Show-PauseMessage -Message 'Run as Administrator to add protected folders.' -Color Yellow
-                continue
-            }
             $dir = Show-FolderPickerDialog -Description 'Select a folder to protect with Controlled Folder Access'
             if (-not $dir) { $dir = Read-TuiTextInput -Label 'Folder path to protect' }
             if ($dir -and (Test-Path -LiteralPath $dir -PathType Container)) {
-                $null = Add-CfaProtectedFoldersBulk -Folders @($dir)
-                Show-PauseMessage -Message "Added protected folder: $dir" -Color Green
+                if (Read-TuiConfirmation -Prompt "Protect folder '$dir' with Controlled Folder Access?") {
+                    $null = Add-CfaProtectedFoldersBulk -Folders @($dir)
+                    Show-PauseMessage -Message "Added protected folder: $dir" -Color Green
+                }
             }
             continue
         }
 
         if ($res.Action -eq 'Confirm' -and $res.Selected.Count -gt 0) {
-            if (-not $EnvStatus.CanMutateCfa) {
-                Show-PauseMessage -Message 'Run as Administrator to remove protected folders.' -Color Yellow
-                continue
-            }
             if (Read-TuiConfirmation -Prompt "Remove $($res.Selected.Count) custom protected folder(s)?") {
                 $n = Remove-CfaProtectedFoldersBulk -Folders ($res.Selected | ForEach-Object { $_.Path })
                 Show-PauseMessage -Message "Removed $n protected folder(s)." -Color Green
@@ -420,10 +398,6 @@ function Show-BackupsView {
         }
 
         if ($res.Action -eq 'Confirm' -and $res.Current) {
-            if (-not $EnvStatus.CanMutateCfa) {
-                Show-PauseMessage -Message 'Run as Administrator to restore a CFA backup.' -Color Yellow
-                continue
-            }
             $b = $res.Current
             if (Read-TuiConfirmation -Prompt "Restore whitelist from $($b.FileName)?" -Detail 'A pre-restore snapshot will be created automatically.') {
                 $r = Restore-CfaConfiguration -BackupFile $b.FilePath -AutoBackupDir $Dirs.BackupDir
@@ -483,10 +457,6 @@ function Show-SafetyPolicyView {
         }
         $ch = [char]::ToUpperInvariant($k.KeyChar)
         if ($ch -in @([char]'E', [char]'A', [char]'D')) {
-            if (-not $EnvStatus.CanMutateCfa) {
-                Show-PauseMessage -Message 'Run as Administrator to change Controlled Folder Access mode.' -Color Yellow
-                continue
-            }
             $modeMap = @{ 'E' = 'Enabled'; 'A' = 'AuditMode'; 'D' = 'Disabled' }
             $targetMode = $modeMap[[string]$ch]
             if (Read-TuiConfirmation -Prompt "Switch Controlled Folder Access mode to '$targetMode'?") {
@@ -547,8 +517,8 @@ function Start-CfaTuiLoop {
             if ($state.Error) {
                 $detailLines += "Could not read Defender prefs: $($state.Error)"
             } elseif (-not $envStatus.IsAdministrator) {
-                $detailLines += 'Running in READ-ONLY mode.'
-                $detailLines += 'Press [E] to relaunch elevated.'
+                $detailLines += 'Running standard — changes run via hidden elevated worker (UAC prompt per action).'
+                $detailLines += 'Press [E] to relaunch the whole TUI elevated.'
             } else {
                 $detailLines += 'Running as Administrator.'
                 $detailLines += 'All actions available.'

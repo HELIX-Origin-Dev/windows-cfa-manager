@@ -124,6 +124,12 @@ function Add-CfaAllowedAppsBulk {
         [switch]$WhatIfMode
     )
 
+    $inElevatedWorker = $false
+    try { $inElevatedWorker = [bool]$script:CfaInElevatedWorker } catch { }
+    if (-not $inElevatedWorker -and -not $WhatIfMode -and -not (Test-IsAdministrator)) {
+        return Invoke-CfaElevatedWorker -Op 'AddAllowedApps' -Plan @{ Paths = @($Paths); AutoBackupDir = [string]$AutoBackupDir }
+    }
+
     $unique = @($Paths | Where-Object { $_ } | ForEach-Object { $_.Trim() } | Sort-Object -Unique)
     if ($unique.Count -eq 0) {
         return [pscustomobject]@{ Added = 0; Failed = 0; Errors = @(); BackupFile = $null }
@@ -181,6 +187,12 @@ function Remove-CfaAllowedAppsBulk {
         [switch]$WhatIfMode
     )
 
+    $inElevatedWorker = $false
+    try { $inElevatedWorker = [bool]$script:CfaInElevatedWorker } catch { }
+    if (-not $inElevatedWorker -and -not $WhatIfMode -and -not (Test-IsAdministrator)) {
+        return Invoke-CfaElevatedWorker -Op 'RemoveAllowedApps' -Plan @{ Paths = @($Paths); AutoBackupDir = [string]$AutoBackupDir }
+    }
+
     $unique = @($Paths | Where-Object { $_ } | ForEach-Object { $_.Trim() } | Sort-Object -Unique)
     if ($unique.Count -eq 0) {
         return [pscustomobject]@{ Removed = 0; Failed = 0; Errors = @(); BackupFile = $null }
@@ -234,6 +246,12 @@ function Add-CfaProtectedFoldersBulk {
         [Parameter(Mandatory = $true)]
         [string[]]$Folders
     )
+    $inElevatedWorker = $false
+    try { $inElevatedWorker = [bool]$script:CfaInElevatedWorker } catch { }
+    if (-not $inElevatedWorker -and -not (Test-IsAdministrator)) {
+        $workerRes = Invoke-CfaElevatedWorker -Op 'AddProtectedFolders' -Plan @{ Folders = @($Folders) }
+        return [int]$workerRes.Value
+    }
     $valid = @($Folders | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) } | Sort-Object -Unique)
     if ($valid.Count -eq 0) { return 0 }
     Add-MpPreference -ControlledFolderAccessProtectedFolders $valid -ErrorAction Stop
@@ -246,6 +264,12 @@ function Remove-CfaProtectedFoldersBulk {
         [Parameter(Mandatory = $true)]
         [string[]]$Folders
     )
+    $inElevatedWorker = $false
+    try { $inElevatedWorker = [bool]$script:CfaInElevatedWorker } catch { }
+    if (-not $inElevatedWorker -and -not (Test-IsAdministrator)) {
+        $workerRes = Invoke-CfaElevatedWorker -Op 'RemoveProtectedFolders' -Plan @{ Folders = @($Folders) }
+        return [int]$workerRes.Value
+    }
     $unique = @($Folders | Where-Object { $_ } | Sort-Object -Unique)
     if ($unique.Count -eq 0) { return 0 }
     Remove-MpPreference -ControlledFolderAccessProtectedFolders $unique -ErrorAction Stop
@@ -259,6 +283,12 @@ function Set-CfaProtectionMode {
         [ValidateSet('Enabled', 'AuditMode', 'Disabled')]
         [string]$Mode
     )
+    $inElevatedWorker = $false
+    try { $inElevatedWorker = [bool]$script:CfaInElevatedWorker } catch { }
+    if (-not $inElevatedWorker -and -not (Test-IsAdministrator)) {
+        $null = Invoke-CfaElevatedWorker -Op 'SetProtectionMode' -Plan @{ Mode = [string]$Mode }
+        return
+    }
     Set-MpPreference -EnableControlledFolderAccess $Mode -ErrorAction Stop
 }
 
@@ -270,6 +300,11 @@ function Restore-CfaConfiguration {
         [string]$AutoBackupDir = ''
     )
 
+    $inElevatedWorker = $false
+    try { $inElevatedWorker = [bool]$script:CfaInElevatedWorker } catch { }
+    if (-not $inElevatedWorker -and -not (Test-IsAdministrator)) {
+        return Invoke-CfaElevatedWorker -Op 'RestoreConfiguration' -Plan @{ BackupFile = [string]$BackupFile; AutoBackupDir = [string]$AutoBackupDir }
+    }
     $data = Get-Content -LiteralPath $BackupFile -Raw -Encoding UTF8 | ConvertFrom-Json
     $targetApps = @($data.allowedApps | Where-Object { $_ })
 

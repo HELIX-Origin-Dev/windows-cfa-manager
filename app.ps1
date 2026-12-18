@@ -57,7 +57,12 @@ param(
     [switch]$RunDefenderScan,
     [switch]$WhatIf,
     [switch]$Json,
-    [switch]$NoElevate
+    [switch]$NoElevate,
+    [switch]$ElevatedWorker,
+    [string]$WorkerOp = '',
+    [string]$WorkerPlanFile = '',
+    [string]$WorkerResultFile = '',
+    [string]$WorkerProgressFile = ''
 )
 
 Set-StrictMode -Version Latest
@@ -85,6 +90,56 @@ foreach ($mod in $modulePaths) {
         throw "Required module missing: $mod"
     }
     Import-Module -Name $mod -Force -DisableNameChecking
+}
+
+if ($ElevatedWorker) {
+    # Hidden elevated worker (separate process): hide own console, run
+    # one engine op elevated, pipe progress (JSONL) + result (JSON) back
+    # to the parent. The parent session survives untouched.
+    try {
+        if (-not ('HelixWin32.ConsoleWindow' -as [type])) {
+            Add-Type -Namespace HelixWin32 -Name ConsoleWindow -MemberDefinition '
+        [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+        [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+      '
+        }
+        $workerHwnd = [HelixWin32.ConsoleWindow]::GetConsoleWindow()
+        if ($workerHwnd -ne [IntPtr]::Zero) { $null = [HelixWin32.ConsoleWindow]::ShowWindow($workerHwnd, 0) }
+    } catch { }
+    $script:CfaInElevatedWorker = $true
+    $workerResultObj = $null
+    try {
+        if ($WorkerProgressFile) {
+            [pscustomobject]@{ pct = 0; status = "Running $WorkerOp elevated..."; detail = '' } |
+                ConvertTo-Json -Compress | Set-Content -LiteralPath $WorkerProgressFile -Encoding UTF8
+        }
+        $workerPlanRaw = Get-Content -LiteralPath $WorkerPlanFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        $planPathsRaw = $workerPlanRaw.Paths
+        $planPaths = @($planPathsRaw)
+        $planFoldersRaw = $workerPlanRaw.Folders
+        $planFolders = @($planFoldersRaw)
+        $ret = switch ($WorkerOp) {
+            'AddAllowedApps' { Add-CfaAllowedAppsBulk -Paths $planPaths -AutoBackupDir ([string]$workerPlanRaw.AutoBackupDir) }
+            'RemoveAllowedApps' { Remove-CfaAllowedAppsBulk -Paths $planPaths -AutoBackupDir ([string]$workerPlanRaw.AutoBackupDir) }
+            'AddProtectedFolders' { Add-CfaProtectedFoldersBulk -Folders $planFolders }
+            'RemoveProtectedFolders' { Remove-CfaProtectedFoldersBulk -Folders $planFolders }
+            'SetProtectionMode' { Set-CfaProtectionMode -Mode ([string]$workerPlanRaw.Mode) }
+            'RestoreConfiguration' { Restore-CfaConfiguration -BackupFile ([string]$workerPlanRaw.BackupFile) -AutoBackupDir ([string]$workerPlanRaw.AutoBackupDir) }
+            default { throw "unknown worker op '$WorkerOp'" }
+        }
+        if ($null -eq $ret) { $retObj = @{} }
+        elseif ($ret -is [int]) { $retObj = @{ Value = $ret } }
+        else { $retObj = $ret }
+        $workerResultObj = [pscustomobject]@{ Success = $true; Return = $retObj }
+        if ($WorkerProgressFile) {
+            [pscustomobject]@{ pct = 100; status = 'Worker done'; detail = '' } |
+                ConvertTo-Json -Compress | Add-Content -LiteralPath $WorkerProgressFile -Encoding UTF8
+        }
+    } catch {
+        $workerResultObj = [pscustomobject]@{ Success = $false; Error = $_.Exception.Message }
+    }
+    $workerResultObj | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $WorkerResultFile -Encoding UTF8
+    exit $(if ([bool]$workerResultObj.Success) { 0 } else { 1 })
 }
 
 $policy = Get-SafetyPolicy
