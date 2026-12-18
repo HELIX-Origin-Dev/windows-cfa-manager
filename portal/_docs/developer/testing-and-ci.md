@@ -33,4 +33,4 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1 -Filter Safe
 ## GitHub Actions Workflows
 
 - **`.github/workflows/ci.yml`:** Runs `tests/Run-Tests.ps1` and a headless `-ScanFolder -WhatIf` smoke test on `windows-latest` across a matrix of both `powershell` (5.1) and `pwsh` (7+).
-- **`.github/workflows/pages.yml`:** Builds the mdBook site with `mdbook-mermaid`, copies `docs/CNAME` and `docs/health`, and deploys to GitHub Pages (`windows-cfa-manager.helix-origin.club`).
+- **`.github/workflows/pages.yml`:** Builds and deploys the zero-build portal site (`portal/scripts/build-pages.mjs` over `portal/_docs/`) to `windows-cfa-manager.helix-origin.club`.

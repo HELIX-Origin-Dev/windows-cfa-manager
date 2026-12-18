@@ -21,7 +21,7 @@ This roadmap tracks feature milestones for **Windows CFA Manager** by **HELIX Or
 
 - [x] Automated test suite (`tests/Run-Tests.ps1`) covering AST parsing, PS 5.1 operator checks, Safety Scanner rules, policy persistence, and backup parsing.
 - [x] GitHub Actions CI running tests on both Windows PowerShell 5.1 and PowerShell 7+.
-- [x] Modular mdBook documentation (`docs/user/*` and `docs/developer/*`) published to `https://windows-cfa-manager.helix-origin.club/`.
+- [x] Modular portal documentation (`portal/_docs/user/*` and `portal/_docs/developer/*`) published to `https://windows-cfa-manager.helix-origin.club/`.
 
 ## Milestone 4 — Advanced Enterprise & Power-User Enhancements (Planned)
 
