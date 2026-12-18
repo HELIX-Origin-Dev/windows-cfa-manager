@@ -1,6 +1,7 @@
 {
   "exclude": false,
   "display_name": "Windows CFA Manager",
+  "abbreviation": "WCFAM",
   "category": "Windows Tools",
   "fallback_description": "Compact PowerShell 5.1 & 7+ TUI and CLI for safely bulk-managing Windows Defender Controlled Folder Access with multi-layer safety scanning and JSON rollback snapshots.",
   "featured": false,
