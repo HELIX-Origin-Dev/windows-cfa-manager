@@ -4,13 +4,22 @@ All notable changes to **Windows CFA Manager** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-18
+
+### Added
+
+- **Hidden elevated worker for CFA mutations:** the five engine-level mutations (Allowed Apps add/remove, protected-folder add/remove, policy apply) delegate to a separate minimized elevated process when privilege is needed, with progress piped back into the parent TUI and results merged into the live session. A resident broker started once from `[E]` (one UAC consent) serves later operations silently — no visible worker window.
+- **WCFAM shorthand** in title bars and identifier contexts (test banners, window title) per the org naming scheme, carried into portal catalog cards.
 
 ### Changed
 
 - **Config layout standardized:** main ini stays the generic `config/policy.ini` (org config-layout standard: purpose-named ini files inside `config\`).
 - **Uniform TUI padding:** title bar, bottom bar, and the left actions/list pane now inset text 1 inside their borders, matching the DETAILS/CONSOLE panes (org TUI padding standard).
-- **Entry/launcher renamed to the generic scheme:** `Start-CfaManager.ps1`/`Start-CfaManager.cmd` are now `app.ps1`/`app.cmd` (org naming standard: purpose-generic names, never tool-named).
+- **Entry/launcher renamed to the generic scheme:** `Start-CfaManager.ps1`/`Start-CfaManager.cmd` are now `app.ps1`/`app.cmd` (org naming standard: purpose-generic names, never tool-named). Launchers resolve portable PS7 (`config\powershell.ini`) → installed PS7 → Windows PowerShell 5.1.
+
+### Fixed
+
+- UTF-8 BOM on the elevation module for the org global gate (PowerShell 5.1 misreads non-ASCII without BOM).
 
 ## [0.3.0] - 2026-12-17
 
