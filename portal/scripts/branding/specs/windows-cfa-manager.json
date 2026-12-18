@@ -10,6 +10,7 @@
     "Windows",
     "CFA Manager"
   ],
+  "titleOneLine": true,
   "tagline": "Bulk Windows Defender CFA Whitelist Management, Safely",
   "socialLines": [
     "PowerShell TUI & CLI for bulk",
