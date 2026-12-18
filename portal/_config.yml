@@ -4,7 +4,7 @@
 # Consumed at build time by scripts/build-pages.mjs and at runtime by
 # assets/js/site-config.js (merged over assets/js/config.js defaults).
 
-title: Windows CFA Manager Docs
+title: Windows CFA Manager Documentation
 description: User and developer documentation for Windows CFA Manager — compact PowerShell 5.1 & 7+ TUI and CLI for safely bulk-managing Windows Defender Controlled Folder Access.
 logo: /assets/img/logo.svg
 color_scheme: dark
@@ -102,7 +102,7 @@ collections:
   docs:
     label: Documentation
     index_label: Docs
-    book_title: Windows CFA Manager Docs
+    book_title: Windows CFA Manager Documentation
     layout: docs
     source: _docs
     output: true
