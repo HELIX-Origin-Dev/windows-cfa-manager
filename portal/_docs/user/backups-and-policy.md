@@ -34,9 +34,9 @@ Each snapshot stores:
 
 Open **[5] Backups & Snapshot Restore** from the Dashboard, select any saved snapshot, and confirm. Before restoring, Windows CFA Manager takes an additional `pre-restore` snapshot so even a restore can be rolled back.
 
-## Safety Policy (`config/policy.ini`)
+## Safety Policy (`config/cfamanager.ini`)
 
-User policy overrides are persisted in the modular INI config at project-root `config\policy.ini` (a legacy `%APPDATA%\HELIX Origin\Windows CFA Manager\policy.json` is still read as a fallback under INI values) and can be toggled inside **[6] Safety Policy & CFA Protection Mode**:
+User policy overrides are persisted in the modular INI config at project-root `config\cfamanager.ini` (a legacy `%APPDATA%\HELIX Origin\Windows CFA Manager\policy.json` is still read as a fallback under INI values) and can be toggled inside **[6] Safety Policy & CFA Protection Mode**:
 
 | Option | Default | Effect |
 | --- | --- | --- |

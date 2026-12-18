@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Config layout standardized:** main ini stays the generic `config/policy.ini` (org config-layout standard: purpose-named ini files inside `config\`).
+- **Uniform TUI padding:** title bar, bottom bar, and the left actions/list pane now inset text 1 inside their borders, matching the DETAILS/CONSOLE panes (org TUI padding standard).
+
 ## [0.3.0] - 2026-12-17
 
 ### Changed
