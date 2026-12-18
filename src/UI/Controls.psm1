@@ -206,7 +206,7 @@ function Invoke-TuiMultiSelectList {
             $box = if (-not $canSel) { '[!]' } elseif ($isSel) { "[$($g.Check)]" } else { '[ ]' }
             $badge = ([string]$row.Badge).PadRight(9)
             $prefix = " $ptr $box $badge "
-            $avail = [Math]::Max(8, $geo0.ListWidth - 2 - $prefix.Length)
+            $avail = [Math]::Max(8, $geo0.ListWidth - 4 - $prefix.Length)
             $text = Format-TruncatedText -Text ([string]$row.Label) -MaxLength $avail -FromLeft:([bool]$row.TruncateLeft)
             $leftLines += ($prefix + $text)
         }

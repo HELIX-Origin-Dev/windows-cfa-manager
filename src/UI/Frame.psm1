@@ -136,8 +136,9 @@ function Write-BottomBar {
     $border = $Glyphs.H * $innerW
     [Console]::SetCursorPosition($Left, $Height - 4)
     Write-Host "$($Glyphs.TL)$border$($Glyphs.TR)" -ForegroundColor Cyan -NoNewline
-    $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $innerW - $RightText.Length - 1))
-    $barText = $leftTextPart + (' ' * [Math]::Max(0, $innerW - $leftTextPart.Length - $RightText.Length)) + $RightText
+    $textW = [Math]::Max(1, $innerW - 2)
+    $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
+    $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
     [Console]::SetCursorPosition($Left, $Height - 3)
     Write-Host "$($Glyphs.V)" -ForegroundColor Cyan -NoNewline
     Write-Host $barText -ForegroundColor Gray -NoNewline
@@ -156,8 +157,9 @@ function Update-BottomBarText {
     )
     # Interior-only update of the bottom bar text row (borders untouched).
     $innerW = [Math]::Max(1, $Width - 2)
-    $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $innerW - $RightText.Length - 1))
-    $barText = $leftTextPart + (' ' * [Math]::Max(0, $innerW - $leftTextPart.Length - $RightText.Length)) + $RightText
+    $textW = [Math]::Max(1, $innerW - 2)
+    $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
+    $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
     try {
         [Console]::SetCursorPosition($Left + 1, $Height - 3)
         Write-Host $barText -NoNewline
@@ -565,8 +567,9 @@ function Write-TitleBar {
     $border = $Glyphs.H * $innerW
     [Console]::SetCursorPosition($Left, 0)
     Write-Host "$($Glyphs.TL)$border$($Glyphs.TR)" -ForegroundColor Cyan -NoNewline
-    $leftTextPart = Truncate-Line -Text $Text -Max ([Math]::Max(1, $innerW - $RightText.Length - 1))
-    $barText = $leftTextPart + (' ' * [Math]::Max(0, $innerW - $leftTextPart.Length - $RightText.Length)) + $RightText
+    $textW = [Math]::Max(1, $innerW - 2)
+    $leftTextPart = Truncate-Line -Text $Text -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
+    $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
     [Console]::SetCursorPosition($Left, 1)
     Write-Host "$($Glyphs.V)" -ForegroundColor Cyan -NoNewline
     Write-Host $barText -ForegroundColor Cyan -NoNewline
@@ -654,7 +657,7 @@ function Draw-ThreePane {
     if ($needsFull) {
         Clear-Host
         Write-TitleBar -Text $Title -RightText $RightText -Width $geo.ContentW -Glyphs $glyphs -Left $geo.ContentX
-        Write-FrameBox -Title $LeftTitle -Lines $LeftLines -Width $geo.ListWidth -Height $geo.PaneHeight -Left $geo.ContentX -Glyphs $glyphs -BorderColor ([ConsoleColor]::Cyan) -Colorize
+        Write-FrameBox -Title $LeftTitle -Lines $LeftLines -Width $geo.ListWidth -Height $geo.PaneHeight -Left $geo.ContentX -Glyphs $glyphs -BorderColor ([ConsoleColor]::Cyan) -Inset 1 -Colorize
         Write-FrameBox -Title 'DETAILS & STATUS' -Lines $detailWrp -Width $geo.DetailWidth -Height $geo.PaneHeight -Left ($geo.ContentX + $geo.ListWidth + 1) -Glyphs $glyphs -BorderColor ([ConsoleColor]::Gray) -Inset 1 -Colorize
         Write-ConsolePane -Lines $script:LastOutput -Width $geo.ContentW -Top $geo.ConsoleTop -Height $geo.ConsoleH -Title 'CONSOLE' -Glyphs $glyphs -Inset 1 -Left $geo.ContentX -Colorize
         Write-BottomBar -LeftText $BottomLeft -RightText $BottomRight -Width $geo.ContentW -Height $size.Height -Glyphs $glyphs -Left $geo.ContentX
@@ -664,7 +667,7 @@ function Draw-ThreePane {
         $script:PrevBottom = $bottomKey
         $script:FrameDrawn = $true; $script:DrawnKey = $Key; $script:DrawnW = $size.Width; $script:DrawnH = $size.Height
     } else {
-        $script:PrevLeft = @(Update-BoxContent -Lines $LeftLines -Width $geo.ListWidth -TopRow 3 -Height $geo.PaneHeight -Left $geo.ContentX -Mode 'Start' -PrevLines $script:PrevLeft -Inset 0 -Colorize)
+        $script:PrevLeft = @(Update-BoxContent -Lines $LeftLines -Width $geo.ListWidth -TopRow 3 -Height $geo.PaneHeight -Left $geo.ContentX -Mode 'Start' -PrevLines $script:PrevLeft -Inset 1 -Colorize)
         $script:PrevRight = @(Update-BoxContent -Lines $detailWrp -Width $geo.DetailWidth -TopRow 3 -Height $geo.PaneHeight -Left ($geo.ContentX + $geo.ListWidth + 1) -Mode 'Start' -PrevLines $script:PrevRight -Inset 1 -Colorize)
         $script:PrevConsole = @(Update-BoxContent -Lines $script:LastOutput -Width $geo.ContentW -TopRow $geo.ConsoleTop -Height $geo.ConsoleH -Left $geo.ContentX -Mode 'End' -Placeholder '(no output yet — run an action)' -PrevLines $script:PrevConsole -Inset 1 -Colorize)
         if ($bottomKey -ne $script:PrevBottom) {
