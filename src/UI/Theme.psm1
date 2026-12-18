@@ -205,13 +205,13 @@ function Write-TuiHeader {
     # Sky cyan border/title from the HELIX gradient (#38BDF8 -> #818CF8 -> #F43F5E).
     $appTitle = $AppTitle
     if (-not $appTitle) {
-        $appTitle = 'WINDOWS CFA MANAGER'
+        $appTitle = 'WCFAM'
         try {
             $repoDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
             $versionFile = Join-Path $repoDir 'VERSION'
             if (Test-Path -LiteralPath $versionFile) {
                 $versionText = (Get-Content -LiteralPath $versionFile -Raw).Trim()
-                if ($versionText) { $appTitle = "WINDOWS CFA MANAGER v$versionText" }
+                if ($versionText) { $appTitle = "WCFAM v$versionText" }
             }
         } catch { }
     }

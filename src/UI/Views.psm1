@@ -11,7 +11,7 @@ function Show-PauseMessage {
         [ConsoleColor]$Color = 'Green'
     )
     Add-TuiConsoleLine -Line $Message
-    $null = Draw-ThreePane -Key "pause|$Message" -Title 'Windows CFA Manager' -LeftTitle 'MESSAGE' `
+    $null = Draw-ThreePane -Key "pause|$Message" -Title 'WCFAM' -LeftTitle 'MESSAGE' `
         -LeftLines @('Press any key to continue...') `
         -DetailLines @($Message, '', 'Press any key to continue...') `
         -BottomLeft 'Press any key to continue' -BottomRight 'Message'
@@ -508,13 +508,13 @@ function Start-CfaTuiLoop {
     $policy = Get-SafetyPolicy
     $g = Get-TuiGlyphs
 
-    $appTitle = 'WINDOWS CFA MANAGER'
+    $appTitle = 'WCFAM'
     try {
         $repoDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
         $versionFile = Join-Path $repoDir 'VERSION'
         if (Test-Path -LiteralPath $versionFile) {
             $versionText = (Get-Content -LiteralPath $versionFile -Raw).Trim()
-            if ($versionText) { $appTitle = "WINDOWS CFA MANAGER v$versionText" }
+            if ($versionText) { $appTitle = "WCFAM v$versionText" }
         }
     } catch { }
 
