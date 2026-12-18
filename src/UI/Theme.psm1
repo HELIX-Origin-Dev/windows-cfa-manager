@@ -216,7 +216,7 @@ function Write-TuiHeader {
         } catch { }
     }
     $psBadge = "PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)"
-    $roleText = if ($EnvStatus.IsAdministrator) { 'READY' } else { 'STANDARD' }
+    $roleText = if ($EnvStatus.IsAdministrator) { 'READY' } elseif ((Get-Command Test-ElevatedBrokerActive -ErrorAction SilentlyContinue) -and (Test-ElevatedBrokerActive)) { 'WORKER' } else { 'STANDARD' }
     $roleColor = if ($EnvStatus.IsAdministrator) { [ConsoleColor]::Gray } else { [ConsoleColor]::Yellow }
     $rightPlain = "$psBadge | $roleText"
     $inner = [Math]::Max(1, $w - 2)

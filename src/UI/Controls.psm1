@@ -13,7 +13,7 @@ function Read-TuiKey {
 function Get-TuiRightText {
     param([psobject]$EnvStatus)
     $psBadge = "PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)"
-    $roleText = if ($EnvStatus -and $EnvStatus.IsAdministrator) { 'READY' } else { 'STANDARD' }
+    $roleText = if ($EnvStatus -and $EnvStatus.IsAdministrator) { 'READY' } elseif ((Get-Command Test-ElevatedBrokerActive -ErrorAction SilentlyContinue) -and (Test-ElevatedBrokerActive)) { 'WORKER' } else { 'STANDARD' }
     return "$psBadge | $roleText"
 }
 

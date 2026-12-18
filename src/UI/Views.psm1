@@ -504,7 +504,7 @@ function Start-CfaTuiLoop {
             $envStatus = Get-DefenderEnvironmentStatus
             $state = Get-CfaState
 
-            $privValue = if ($envStatus.IsAdministrator) { 'Administrator' } else { 'Standard (read-only)' }
+            $privValue = if ($envStatus.IsAdministrator) { 'Administrator' } elseif (Test-ElevatedBrokerActive) { 'Standard (elevated worker active)' } else { 'Standard (read-only)' }
             $detailLines = @(
                 "CFA Mode: $($state.ModeLabel)",
                 "Allowed Apps: $($state.AllowedCount)",
@@ -516,9 +516,11 @@ function Start-CfaTuiLoop {
             )
             if ($state.Error) {
                 $detailLines += "Could not read Defender prefs: $($state.Error)"
+            } elseif (Test-ElevatedBrokerActive) {
+                $detailLines += 'Changes run via the resident hidden elevated worker in this window.'
             } elseif (-not $envStatus.IsAdministrator) {
                 $detailLines += 'Running standard — changes run via hidden elevated worker (UAC prompt per action).'
-                $detailLines += 'Press [E] to relaunch the whole TUI elevated.'
+                $detailLines += 'Press [E] to start the resident hidden elevated worker.'
             } else {
                 $detailLines += 'Running as Administrator.'
                 $detailLines += 'All actions available.'
@@ -532,7 +534,7 @@ function Start-CfaTuiLoop {
             $leftLines += ''
             $leftLines += $menuItems[$cursor].Desc
 
-            $elevHint = if (-not $envStatus.IsAdministrator) { '[E] Elevate Admin  ' } else { '' }
+            $elevHint = if (-not $envStatus.IsAdministrator -and -not (Test-ElevatedBrokerActive)) { '[E] Elevate Admin  ' } else { '' }
             $null = Draw-ThreePane -Key 'dashboard' -Title "$appTitle - Dashboard" `
                 -RightText (Get-TuiRightText -EnvStatus $envStatus) -LeftTitle 'ACTIONS' `
                 -LeftLines $leftLines -DetailLines $detailLines `
@@ -544,14 +546,17 @@ function Start-CfaTuiLoop {
                 ([ConsoleKey]::UpArrow)   { $cursor = if ($cursor -gt 0) { $cursor - 1 } else { $menuItems.Count - 1 } }
                 ([ConsoleKey]::DownArrow) { $cursor = ($cursor + 1) % $menuItems.Count }
                 ([ConsoleKey]::Enter)     { $selectedKey = $menuItems[$cursor].Key }
-                ([ConsoleKey]::Q)         { Clear-Host; return }
-                ([ConsoleKey]::Escape)    { Clear-Host; return }
+                ([ConsoleKey]::Q)         { Stop-ElevatedBroker; Clear-Host; return }
+                ([ConsoleKey]::Escape)    { Stop-ElevatedBroker; Clear-Host; return }
                 ([ConsoleKey]::R)         { continue }
                 ([ConsoleKey]::E)         {
-                    if (-not $envStatus.IsAdministrator) {
+                    if (-not $envStatus.IsAdministrator -and -not (Test-ElevatedBrokerActive)) {
                         try {
-                            Request-ElevatedRestart -EntryScriptPath $EntryScriptPath
-                            return
+                            if (Start-ElevatedBroker -EntryScriptPath $EntryScriptPath) {
+                                Reset-TuiFrame
+                            } else {
+                                Show-PauseMessage -Message 'Elevation cancelled or failed: broker did not signal ready (UAC declined or timed out).' -Color Yellow
+                            }
                         } catch {
                             Show-PauseMessage -Message "Elevation cancelled or failed: $($_.Exception.Message)" -Color Yellow
                         }

@@ -62,7 +62,9 @@ param(
     [string]$WorkerOp = '',
     [string]$WorkerPlanFile = '',
     [string]$WorkerResultFile = '',
-    [string]$WorkerProgressFile = ''
+    [string]$WorkerProgressFile = '',
+    [switch]$ElevatedBroker,
+    [string]$BrokerDir = ''
 )
 
 Set-StrictMode -Version Latest
@@ -90,6 +92,73 @@ foreach ($mod in $modulePaths) {
         throw "Required module missing: $mod"
     }
     Import-Module -Name $mod -Force -DisableNameChecking
+}
+
+if ($ElevatedBroker) {
+    # Resident hidden broker (separate minimized process): hide own
+    # console, signal ready, then loop taking ops from cmd.json in the
+    # broker dir — each op executes its engine function elevated with
+    # progress piped (JSONL) to the parent and the result merged there.
+    try {
+        if (-not ('HelixWin32.ConsoleWindow' -as [type])) {
+            Add-Type -Namespace HelixWin32 -Name ConsoleWindow -MemberDefinition '
+        [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+        [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+      '
+        }
+        $workerHwnd = [HelixWin32.ConsoleWindow]::GetConsoleWindow()
+        if ($workerHwnd -ne [IntPtr]::Zero) { $null = [HelixWin32.ConsoleWindow]::ShowWindow($workerHwnd, 0) }
+    } catch { }
+    $null = New-Item -ItemType Directory -Path $BrokerDir -Force
+    Set-Content -LiteralPath (Join-Path $BrokerDir 'broker.pid') -Value $PID -Encoding ASCII
+    Set-Content -LiteralPath (Join-Path $BrokerDir 'broker-ready.flag') -Value '' -Encoding ASCII
+    $script:CfaInElevatedWorker = $true
+    $stopFile = Join-Path $BrokerDir 'broker-stop.flag'
+    $cmdFile = Join-Path $BrokerDir 'cmd.json'
+    while (-not (Test-Path -LiteralPath $stopFile)) {
+        if (Test-Path -LiteralPath $cmdFile) {
+            $cmd = $null
+            $cmdResultObj = $null
+            try {
+                $cmd = Get-Content -LiteralPath $cmdFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                Remove-Item -LiteralPath $cmdFile -Force -ErrorAction SilentlyContinue
+                $brokerPlan = Get-Content -LiteralPath ([string]$cmd.PlanFile) -Raw -Encoding UTF8 | ConvertFrom-Json
+                $planPathsRaw = $brokerPlan.Paths
+                $planPaths = @($planPathsRaw)
+                $planFoldersRaw = $brokerPlan.Folders
+                $planFolders = @($planFoldersRaw)
+                $brokerProgressPath = [string]$cmd.ProgressFile
+                [pscustomobject]@{ pct = 0; status = "Running $($cmd.Op) elevated..."; detail = '' } |
+                    ConvertTo-Json -Compress | Set-Content -LiteralPath $brokerProgressPath -Encoding UTF8
+                $ret = switch ([string]$cmd.Op) {
+                    'AddAllowedApps' { Add-CfaAllowedAppsBulk -Paths $planPaths -AutoBackupDir ([string]$brokerPlan.AutoBackupDir) }
+                    'RemoveAllowedApps' { Remove-CfaAllowedAppsBulk -Paths $planPaths -AutoBackupDir ([string]$brokerPlan.AutoBackupDir) }
+                    'AddProtectedFolders' { Add-CfaProtectedFoldersBulk -Folders $planFolders }
+                    'RemoveProtectedFolders' { Remove-CfaProtectedFoldersBulk -Folders $planFolders }
+                    'SetProtectionMode' { Set-CfaProtectionMode -Mode ([string]$brokerPlan.Mode) }
+                    'RestoreConfiguration' { Restore-CfaConfiguration -BackupFile ([string]$brokerPlan.BackupFile) -AutoBackupDir ([string]$brokerPlan.AutoBackupDir) }
+                    default { throw "unknown broker op '$($cmd.Op)'" }
+                }
+                if ($null -eq $ret) { $retObj = @{} }
+                elseif ($ret -is [int]) { $retObj = @{ Value = $ret } }
+                else { $retObj = $ret }
+                $cmdResultObj = [pscustomobject]@{ Success = $true; Return = $retObj }
+                [pscustomobject]@{ pct = 100; status = 'Worker done'; detail = '' } |
+                    ConvertTo-Json -Compress | Add-Content -LiteralPath $brokerProgressPath -Encoding UTF8
+            } catch {
+                $cmdResultObj = [pscustomobject]@{ Success = $false; Error = $_.Exception.Message }
+            }
+            if ($null -ne $cmd) {
+                try {
+                    $tmpResult = ([string]$cmd.ResultFile) + '.tmp'
+                    $cmdResultObj | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $tmpResult -Encoding UTF8
+                    Move-Item -LiteralPath $tmpResult -Destination ([string]$cmd.ResultFile) -Force
+                } catch { }
+            }
+        }
+        Start-Sleep -Milliseconds 200
+    }
+    exit 0
 }
 
 if ($ElevatedWorker) {
